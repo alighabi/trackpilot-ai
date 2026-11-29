@@ -6,9 +6,9 @@ from .models import Trip
 from .serializers import TripSerializer
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-
+from rest_framework.permissions import AllowAny
 
 class TripViewSet(viewsets.ModelViewSet):
     queryset = Trip.objects.all()
@@ -19,9 +19,11 @@ class DriverTripView(generics.RetrieveAPIView):
     queryset = Trip.objects.all()
     serializer_class = TripSerializer
     lookup_field = 'code'
+    permission_classes = [AllowAny]
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def start_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'assigned':
@@ -33,6 +35,7 @@ def start_trip(request, code):
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def arrive_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'started':
@@ -44,6 +47,7 @@ def arrive_trip(request, code):
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def finish_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'arrived':

@@ -1,6 +1,7 @@
 from django.test import TestCase
 from datetime import timedelta
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 # Create your tests here.
 from .models import Trip
@@ -40,3 +41,17 @@ class DriverApiTests(TestCase):
     def test_cannot_arrive_before_start(self):
         response = self.client.post(f'/api/driver/{self.trip.code}/arrive/')
         self.assertEqual(response.status_code, 400)
+
+
+class AuthApiTests(TestCase):
+    def setUp(self):
+        self.trip = Trip.objects.create(origin='Brescia', destination='Milano')
+        User.objects.create_user(username='company', password='test-pass-123')
+
+    def test_trip_list_requires_login(self):
+        response = self.client.get('/api/trips/')
+        self.assertEqual(response.status_code, 401)
+
+    def test_driver_can_see_trip_without_login(self):
+        response = self.client.get('/api/driver/' + self.trip.code + '/')
+        self.assertEqual(response.status_code, 200)
