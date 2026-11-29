@@ -6,6 +6,13 @@ A company creates a trip and the app generates a unique code. The driver enters 
 
 ![Track Pilot AI app overview](docs/app-overview.png)
 
+## Live demo
+
+- App: https://trackpilot-ai.onrender.com
+- API: https://trackpilot-api.onrender.com/api/trips/
+
+The app runs on free hosting (Render for the frontend and the API, Neon for the PostgreSQL database). After a period of inactivity the server goes to sleep, so the first request can take up to a minute.
+
 ## Features
 
 - Company view: create trips from the browser
