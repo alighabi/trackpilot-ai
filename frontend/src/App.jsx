@@ -2,22 +2,43 @@ import { useState, useEffect } from 'react'
 import CreateTrip from './CreateTrip'
 import TripList from './TripList'
 import StatusBadge from './StatusBadge'
+import Login from './Login'
 import { API_URL } from './api'
 
 function App() {
   const [code, setCode] = useState('')
-  const [trip, setTrip] = useState(null) // new
+  const [trip, setTrip] = useState(null)
   const [error, setError] = useState('')
   const [trips, setTrips] = useState([])
+  const [token, setToken] = useState(localStorage.getItem('token') || '')
+
+  function handleLogin(newToken) {
+    localStorage.setItem('token', newToken)
+    setToken(newToken)
+  }
+
+  function logout() {
+    localStorage.removeItem('token')
+    setToken('')
+    setTrips([])
+  }
 
   async function loadTrips() {
-    const response = await fetch(API_URL + '/api/trips/')
-    setTrips(await response.json())
+    const response = await fetch(API_URL + '/api/trips/', {
+      headers: { Authorization: 'Token ' + token },
+    })
+    if (response.ok) {
+      setTrips(await response.json())
+    } else {
+      logout()
+    }
   }
 
   useEffect(() => {
-    loadTrips()
-  }, [])
+    if (token) {
+      loadTrips()
+    }
+  }, [token])
 
   async function findTrip() {
     const response = await fetch(API_URL + '/api/driver/' + code + '/')
@@ -49,8 +70,15 @@ function App() {
   return (
     <div>
       <h1>Track Pilot AI</h1>
-      <CreateTrip onCreated={loadTrips} />
-      <TripList trips={trips} />
+            {token ? (
+        <>
+          <button onClick={logout}>Log out</button>
+          <CreateTrip onCreated={loadTrips} token={token} />
+          <TripList trips={trips} />
+        </>
+      ) : (
+        <Login onLogin={handleLogin} />
+      )}
       <div className="card">
         <h2>Driver</h2>
         <input
