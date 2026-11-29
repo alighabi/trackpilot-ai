@@ -67,3 +67,10 @@ The backend reads these variables from the .env file in the project root:
 The frontend reads one variable:
 
 - VITE_API_URL (optional): base URL of the API. Default: http://127.0.0.1:8000
+
+## Known limitations and next steps
+
+- There is no login yet: anyone with the link can create trips. Authentication for the company view is the next planned improvement.
+- Drivers access a trip only through its unique code.
+- The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
+- Planned: an AI feature to analyze trip durations and suggest improvements.
