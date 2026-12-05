@@ -9,7 +9,13 @@ A company creates a trip and the app generates a unique code. The driver enters 
 ## Live demo
 
 - App: https://trackpilot-ai.onrender.com
-- API: https://trackpilot-api.onrender.com/api/trips/
+
+Company login (demo account):
+
+- Username: demo
+- Password: ali123456789
+
+Drivers do not need to log in. Create a trip as the company, then enter its code in the Driver section to try the driver view.
 
 The app runs on free hosting (Render for the frontend and the API, Neon for the PostgreSQL database). After a period of inactivity the server goes to sleep, so the first request can take up to a minute.
 
@@ -24,6 +30,7 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Automated backend tests for the trip model and the driver API
 - Live list of all trips for the company
 - Colored status badges
+- Token authentication for the company area (the driver only needs the trip code)
 
 ## Getting started
 
@@ -70,7 +77,7 @@ The frontend reads one variable:
 
 ## Known limitations and next steps
 
-- There is no login yet: anyone with the link can create trips. Authentication for the company view is the next planned improvement.
+- The demo account is shared, so its data may be reset at any time.
 - Drivers access a trip only through its unique code.
 - The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
 - Planned: an AI feature to analyze trip durations and suggest improvements.
