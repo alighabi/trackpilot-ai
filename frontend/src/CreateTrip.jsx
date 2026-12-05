@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_URL } from './api'
 
-function CreateTrip({ onCreated }) {
+function CreateTrip({ onCreated, token }) {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [createdCode, setCreatedCode] = useState('')
@@ -10,7 +10,10 @@ function CreateTrip({ onCreated }) {
   async function createTrip() {
     const response = await fetch(API_URL + '/api/trips/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Token ' + token,
+      },
       body: JSON.stringify({ origin, destination }),
     })
 

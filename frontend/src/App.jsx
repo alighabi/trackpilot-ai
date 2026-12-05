@@ -70,7 +70,7 @@ function App() {
   return (
     <div>
       <h1>Track Pilot AI</h1>
-            {token ? (
+      {token ? (
         <>
           <button onClick={logout}>Log out</button>
           <CreateTrip onCreated={loadTrips} token={token} />
