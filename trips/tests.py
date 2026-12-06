@@ -55,3 +55,20 @@ class AuthApiTests(TestCase):
     def test_driver_can_see_trip_without_login(self):
         response = self.client.get('/api/driver/' + self.trip.code + '/')
         self.assertEqual(response.status_code, 200)
+
+    def test_login_returns_token(self):
+        response = self.client.post(
+            '/api/login/',
+            {'username': 'company', 'password': 'test-pass-123'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('token', response.json())
+
+    def test_login_with_wrong_password_fails(self):
+        response = self.client.post(
+            '/api/login/',
+            {'username': 'company', 'password': 'wrong-password'},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('token', response.json())
+        
