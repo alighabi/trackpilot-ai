@@ -4,6 +4,7 @@ import TripList from './TripList'
 import StatusBadge from './StatusBadge'
 import Login from './Login'
 import { API_URL } from './api'
+import Background from './Background'
 
 function App() {
   const [code, setCode] = useState('')
@@ -69,6 +70,7 @@ function App() {
 
   return (
     <div>
+      <Background />
       <h1>Track Pilot AI</h1>
       {token ? (
         <>

@@ -69,3 +69,39 @@ button:hover {
   background: #dcfce7;
   color: #166534;
 }
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.art {
+  position: absolute;
+  opacity: 0.08;
+}
+
+.art-bilico {
+  width: 600px;
+  bottom: 30px;
+  left: 20px;
+}
+
+.art-motrice {
+  width: 360px;
+  top: 90px;
+  right: 40px;
+}
+
+.art-furgone {
+  width: 340px;
+  bottom: 40px;
+  right: 40px;
+}
+
+.art-aereo {
+  width: 380px;
+  top: 60px;
+  left: 40px;
+}

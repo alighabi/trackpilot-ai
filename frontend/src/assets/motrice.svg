@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" fill="none" stroke="#334155" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 40H250V150H20Z"/>
+  <path d="M250 70H320L370 115V150H250Z"/>
+  <path d="M266 84H316L346 115H266Z"/>
+  <path d="M20 150H370"/>
+  <circle cx="90" cy="160" r="22"/>
+  <circle cx="310" cy="160" r="22"/>
+  <circle cx="90" cy="160" r="7"/>
+  <circle cx="310" cy="160" r="7"/>
+</svg>
