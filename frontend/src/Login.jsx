@@ -38,6 +38,9 @@ function Login({ onLogin }) {
           Track Pilot AI is a portfolio project: a trip management app for
           drivers and couriers. Companies log in here to create and follow
           trips. Drivers use the form below with a trip code.
+          <br />
+          Demo login: username <strong>demo</strong>, password{' '}
+          <strong>LA-PASSWORD-DEL-README</strong>
         </p>
       )}
       <input
