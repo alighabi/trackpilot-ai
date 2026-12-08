@@ -110,3 +110,19 @@ body {
   background: linear-gradient(135deg, #e0f2fe, #ede9fe, #fce7f3);
   background-attachment: fixed;
 }
+
+.intro {
+  color: #475569;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.info-button {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  font-style: italic;
+  vertical-align: middle;
+}

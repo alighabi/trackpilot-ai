@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { API_URL } from './api'
 
+
 function Login({ onLogin }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [showInfo, setShowInfo] = useState(false)
 
   async function login() {
     const response = await fetch(API_URL + '/api/login/', {
@@ -20,9 +22,25 @@ function Login({ onLogin }) {
     }
   }
 
-  return (
+    return (
     <div className="card">
-      <h2>Company login</h2>
+      <h2>
+        Company login{' '}
+        <button
+          className="info-button"
+          onClick={() => setShowInfo(!showInfo)}
+          aria-label="About this app"
+        >
+          i
+        </button>
+      </h2>
+      {showInfo && (
+        <p className="intro">
+          Track Pilot AI is a portfolio project: a trip management app for
+          drivers and couriers. Companies log in here to create and follow
+          trips. Drivers use the form below with a trip code.
+        </p>
+      )}
       <input
         value={username}
         onChange={(e) => setUsername(e.target.value)}
@@ -40,4 +58,7 @@ function Login({ onLogin }) {
   )
 }
 
+
 export default Login
+
+
