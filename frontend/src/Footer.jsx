@@ -11,6 +11,10 @@ function Footer() {
           Source code on GitHub
         </a>
       </p>
+      <p>
+        Demo only: please do not enter real personal data. The app keeps a login
+        token in your browser and uses no tracking or advertising cookies.
+      </p>
     </footer>
   )
 }
