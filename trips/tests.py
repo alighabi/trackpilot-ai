@@ -71,4 +71,36 @@ class AuthApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertNotIn('token', response.json())
+
+class OwnershipTests(TestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.trip = Trip.objects.create(origin='Brescia', destination='Milano', owner=self.alice)
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Token ' + response.json()['token']}
+
+    def test_user_sees_only_own_trips(self):
+        response = self.client.get('/api/trips/', **self.auth('bob'))
+        self.assertEqual(response.json(), [])
+
+    def test_owner_sees_own_trip(self):
+        response = self.client.get('/api/trips/', **self.auth('alice'))
+        self.assertEqual(len(response.json()), 1)
+
+    def test_other_user_cannot_open_trip(self):
+        url = f'/api/trips/{self.trip.id}/'
+        response = self.client.get(url, **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
         
+    def test_created_trip_gets_owner(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi'},
+            **self.auth('bob'),
+        )
+        self.assertEqual(response.status_code, 201)
+        trip = Trip.objects.get(code=response.json()['code'])
+        self.assertEqual(trip.owner, self.bob)
