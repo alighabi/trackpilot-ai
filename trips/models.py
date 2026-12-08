@@ -1,5 +1,4 @@
-import random
-import string
+import secrets
 from django.db import models
 from django.conf import settings
 
@@ -34,9 +33,9 @@ class Trip(models.Model):
         return None 
     def save(self, *args, **kwargs):
         if not self.code:
-            chars = string.ascii_uppercase + string.digits
+            chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
             while True:
-                new_code = ''.join(random.choices(chars, k=6))
+                new_code = ''.join(secrets.choice(chars) for _ in range(8))
                 if not Trip.objects.filter(code=new_code).exists():
                     self.code = new_code
                     break

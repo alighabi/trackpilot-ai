@@ -10,7 +10,7 @@ from .models import Trip
 class TripModelTests(TestCase):
     def test_code_is_generated_on_save(self):
         trip = Trip.objects.create(origin='Brescia', destination='Milano')
-        self.assertEqual(len(trip.code), 6)
+        self.assertEqual(len(trip.code), 8)
 
     def test_duration_is_none_when_trip_is_not_finished(self):
         trip = Trip.objects.create(origin='Brescia', destination='Milano')
@@ -25,6 +25,11 @@ class TripModelTests(TestCase):
             finished_at=start + timedelta(hours=2),
         )
         self.assertEqual(trip.duration, timedelta(hours=2))
+    def test_code_has_no_confusing_characters(self):
+        for _ in range(30):
+            trip = Trip.objects.create(origin='Brescia', destination='Milano')
+            for char in '01OIL':
+                self.assertNotIn(char, trip.code)
 
 
 class DriverApiTests(TestCase):
