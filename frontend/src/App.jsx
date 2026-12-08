@@ -5,6 +5,7 @@ import StatusBadge from './StatusBadge'
 import Login from './Login'
 import { API_URL } from './api'
 import Background from './Background'
+import Footer from './Footer'
 
 function App() {
   const [code, setCode] = useState('')
@@ -126,6 +127,7 @@ function App() {
         )}
         {error && <p>{error}</p>}
       </div>
+      <Footer />
     </div>
   )
 }
