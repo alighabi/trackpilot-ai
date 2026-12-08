@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { API_URL } from './api'
 
-
 function Login({ onLogin }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -22,7 +21,7 @@ function Login({ onLogin }) {
     }
   }
 
-    return (
+  return (
     <div className="card">
       <h2>
         Company login{' '}
@@ -58,7 +57,4 @@ function Login({ onLogin }) {
   )
 }
 
-
 export default Login
-
-
