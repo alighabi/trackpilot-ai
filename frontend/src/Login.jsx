@@ -40,7 +40,7 @@ function Login({ onLogin }) {
           trips. Drivers use the form below with a trip code.
           <br />
           Demo login: username <strong>demo</strong>, password{' '}
-          <strong>LA-PASSWORD-DEL-README</strong>
+          <strong>demo123456789</strong>
         </p>
       )}
       <input

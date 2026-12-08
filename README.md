@@ -13,7 +13,7 @@ A company creates a trip and the app generates a unique code. The driver enters 
 Company login (demo account):
 
 - Username: demo
-- Password: ali123456789
+- Password: demo123456789
 
 Drivers do not need to log in. Create a trip as the company, then enter its code in the Driver section to try the driver view.
 
