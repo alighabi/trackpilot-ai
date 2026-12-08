@@ -79,7 +79,7 @@ button:hover {
 
 .art {
   position: absolute;
-  opacity: 0.08;
+  opacity: 0.25;
 }
 
 .art-bilico {
@@ -105,3 +105,10 @@ button:hover {
   top: 60px;
   left: 40px;
 }
+
+body {
+  background: linear-gradient(135deg, #e0f2fe, #ede9fe, #fce7f3);
+  background-attachment: fixed;
+}
+
+
