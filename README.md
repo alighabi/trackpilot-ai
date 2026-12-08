@@ -22,7 +22,7 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 ## Features
 
 - Company view: create trips from the browser
-- Unique trip code generated automatically
+- Unique 8-character trip code, without look-alike characters (no 0, O, 1, I, L)
 - Driver view: find a trip by its code
 - Status updates: start, arrive, finish, each with a timestamp
 - Trip duration calculated automatically
@@ -31,6 +31,9 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Live list of all trips for the company
 - Colored status badges
 - Token authentication for the company area (the driver only needs the trip code)
+- Each trip belongs to a company: users see and edit only their own trips
+- Automated tests also cover trip ownership
+
 
 ## Getting started
 
@@ -80,4 +83,7 @@ The frontend reads one variable:
 - The demo account is shared, so its data may be reset at any time.
 - Drivers access a trip only through its unique code.
 - The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
+- Login tokens do not expire yet, and logging out only removes the token from the browser.
+- There is no limit on login attempts yet.
+- Planned: token expiry with a real logout, login rate limiting, and automated tests on GitHub.
 - Planned: an AI feature to analyze trip durations and suggest improvements.
