@@ -7,5 +7,13 @@ class TripSerializer(serializers.ModelSerializer):
     class Meta:
         model = Trip
         fields = '__all__'
-        read_only_fields = ['owner']
+        read_only_fields = [
+            'owner',
+            'code',
+            'status',
+            'started_at',
+            'arrived_at',
+            'finished_at',
+        ]
+        
         

@@ -119,6 +119,21 @@ class OwnershipTests(TestCase):
         response = self.client.get('/api/trips/', **headers)
         self.assertEqual(response.status_code, 401)
 
+    def test_company_cannot_set_status_or_code(self):
+        response = self.client.post(
+            '/api/trips/',
+            {
+                'origin': 'Pavia',
+                'destination': 'Lodi',
+                'status': 'finished',
+                'code': 'HACKED12',
+            },
+            **self.auth('bob'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['status'], 'assigned')
+        self.assertNotEqual(response.json()['code'], 'HACKED12')
+
 class LoginThrottleTests(TestCase):
     def setUp(self):
         cache.clear()
