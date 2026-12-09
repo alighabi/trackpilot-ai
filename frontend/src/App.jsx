@@ -19,7 +19,7 @@ function App() {
     setToken(newToken)
   }
 
-  function logout() {
+  function clearSession() {
     localStorage.removeItem('token')
     setToken('')
     setTrips([])
@@ -32,7 +32,18 @@ function App() {
     if (response.ok) {
       setTrips(await response.json())
     } else {
-      logout()
+      clearSession()
+    }
+  }
+
+  async function logout() {
+    try {
+      await fetch(API_URL + '/api/logout/', {
+        method: 'POST',
+        headers: { Authorization: 'Token ' + token },
+      })
+    } finally {
+      clearSession()
     }
   }
 
