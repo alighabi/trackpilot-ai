@@ -109,3 +109,11 @@ class OwnershipTests(TestCase):
         self.assertEqual(response.status_code, 201)
         trip = Trip.objects.get(code=response.json()['code'])
         self.assertEqual(trip.owner, self.bob)
+
+    def test_logout_deletes_the_token(self):
+        headers = self.auth('alice')
+        response = self.client.post('/api/logout/', **headers)
+        self.assertEqual(response.status_code, 204)
+        response = self.client.get('/api/trips/', **headers)
+        self.assertEqual(response.status_code, 401)
+        

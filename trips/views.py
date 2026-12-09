@@ -62,3 +62,9 @@ def finish_trip(request, code):
     trip.finished_at = timezone.now()
     trip.save()
     return Response(TripSerializer(trip).data)
+
+@api_view(['POST'])
+def logout_view(request):
+    request.user.auth_token.delete()
+    return Response(status=204)
+    
