@@ -16,11 +16,12 @@ function Login({ onLogin }) {
     const data = await response.json()
     if (response.ok) {
       onLogin(data.token)
+    } else if (response.status === 429) {
+      setError('Too many attempts. Please wait a minute and try again.')
     } else {
       setError('Wrong username or password')
     }
   }
-
   return (
     <div className="card">
       <h2>
@@ -55,7 +56,7 @@ function Login({ onLogin }) {
         placeholder="Password"
       />
       <button onClick={login}>Log in</button>
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
     </div>
   )
 }

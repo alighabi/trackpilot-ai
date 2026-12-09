@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.core.cache import cache
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
@@ -79,6 +80,7 @@ class AuthApiTests(TestCase):
 
 class OwnershipTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.alice = User.objects.create_user(username='alice', password='test-pass-123')
         self.bob = User.objects.create_user(username='bob', password='test-pass-123')
         self.trip = Trip.objects.create(origin='Brescia', destination='Milano', owner=self.alice)
@@ -116,4 +118,17 @@ class OwnershipTests(TestCase):
         self.assertEqual(response.status_code, 204)
         response = self.client.get('/api/trips/', **headers)
         self.assertEqual(response.status_code, 401)
-        
+
+class LoginThrottleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user(username='company', password='test-pass-123')
+
+    def test_too_many_login_attempts_are_blocked(self):
+        data = {'username': 'company', 'password': 'wrong'}
+        for _ in range(5):
+            response = self.client.post('/api/login/', data)
+            self.assertEqual(response.status_code, 400)
+        response = self.client.post('/api/login/', data)
+        self.assertEqual(response.status_code, 429)
+

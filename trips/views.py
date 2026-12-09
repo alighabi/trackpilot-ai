@@ -1,6 +1,6 @@
 from django.shortcuts import render
-
-# Create your views here.
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import viewsets, generics
 from .models import Trip
 from .serializers import TripSerializer
@@ -67,4 +67,8 @@ def finish_trip(request, code):
 def logout_view(request):
     request.user.auth_token.delete()
     return Response(status=204)
+
+class LoginView(ObtainAuthToken):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
     
