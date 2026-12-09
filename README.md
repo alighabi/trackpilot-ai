@@ -1,4 +1,6 @@
 # Track Pilot AI
+[![Tests](https://github.com/alighabi/trackpilot-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/alighabi/trackpilot-ai/actions/workflows/tests.yml)
+
 
 Trip tracking app for drivers.
 
@@ -33,7 +35,8 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Token authentication for the company area (the driver only needs the trip code)
 - Each trip belongs to a company: users see and edit only their own trips
 - Automated tests also cover trip ownership
-
+- Real logout (the token is deleted on the server) and a limit of 5 login attempts per minute
+- Tests run automatically on GitHub for every push
 
 ## Getting started
 
@@ -83,7 +86,8 @@ The frontend reads one variable:
 - The demo account is shared, so its data may be reset at any time.
 - Drivers access a trip only through its unique code.
 - The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
-- Login tokens do not expire yet, and logging out only removes the token from the browser.
 - There is no limit on login attempts yet.
-- Planned: token expiry with a real logout, login rate limiting, and automated tests on GitHub.
 - Planned: an AI feature to analyze trip durations and suggest improvements.
+- Login tokens do not expire on their own: they are removed only when the user logs out.
+- Planned: token expiry (access and refresh tokens), Docker, and explicit HTTPS settings.
+
