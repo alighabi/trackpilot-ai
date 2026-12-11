@@ -76,7 +76,7 @@ function App() {
       setError('')
       loadTrips()
     } else {
-      setError(data.error)
+      setError(data.error || 'Too many requests. Please wait a minute.')
     }
   }
 
@@ -100,7 +100,7 @@ function App() {
           onChange={(e) => setCode(e.target.value)}
           placeholder="Enter trip code"
         />
-        <button onClick={findTrip}>Find trip</button> {/* new */}
+        <button onClick={findTrip}>Find trip</button>
         {trip && (
           <div>
             <h2>
@@ -110,13 +110,13 @@ function App() {
               Status: <StatusBadge status={trip.status} />
             </p>
             {trip.status === 'assigned' && (
-              <button onClick={() => sendAction('start')}>start</button>
+              <button onClick={() => sendAction('start')}>Start</button>
             )}
             {trip.status === 'started' && (
-              <button onClick={() => sendAction('arrive')}>arrive</button>
+              <button onClick={() => sendAction('arrive')}>Arrive</button>
             )}
             {trip.status === 'arrived' && (
-              <button onClick={() => sendAction('finish')}>finish</button>
+              <button onClick={() => sendAction('finish')}>Finish</button>
             )}
             {trip.started_at && (
               <p>
@@ -136,7 +136,7 @@ function App() {
             {trip.duration && <p>Duration: {trip.duration.split('.')[0]}</p>}
           </div>
         )}
-        {error && <p>{error}</p>}
+        {error && <p className="error">{error}</p>}
       </div>
       <Footer />
     </div>
