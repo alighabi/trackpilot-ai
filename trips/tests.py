@@ -35,6 +35,7 @@ class TripModelTests(TestCase):
 
 class DriverApiTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.trip = Trip.objects.create(origin='Brescia', destination='Milano')
 
     def test_start_changes_status_and_sets_time(self):
@@ -145,5 +146,18 @@ class LoginThrottleTests(TestCase):
             response = self.client.post('/api/login/', data)
             self.assertEqual(response.status_code, 400)
         response = self.client.post('/api/login/', data)
+        self.assertEqual(response.status_code, 429)
+
+class DriverThrottleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.trip = Trip.objects.create(origin='Brescia', destination='Milano')
+
+    def test_driver_requests_are_limited(self):
+        url = f'/api/driver/{self.trip.code}/'
+        for _ in range(60):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+        response = self.client.get(url)
         self.assertEqual(response.status_code, 429)
 

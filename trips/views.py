@@ -1,12 +1,12 @@
 from django.shortcuts import render
 from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework import viewsets, generics
 from .models import Trip
 from .serializers import TripSerializer
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 
@@ -26,10 +26,12 @@ class DriverTripView(generics.RetrieveAPIView):
     serializer_class = TripSerializer
     lookup_field = 'code'
     permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle]
 
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
 def start_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'assigned':
@@ -42,6 +44,7 @@ def start_trip(request, code):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
 def arrive_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'started':
@@ -54,6 +57,7 @@ def arrive_trip(request, code):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
 def finish_trip(request, code):
     trip = get_object_or_404(Trip, code=code)
     if trip.status != 'arrived':
