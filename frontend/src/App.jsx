@@ -102,7 +102,7 @@ function App() {
           <TripList trips={trips} />
         </>
       ) : (
-        <Login onLogin={handleLogin} />
+        <Login onLogin={handleLogin} t={t} />
       )}
       <div className="card">
         <h2>{t.Driver}</h2>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_URL } from './api'
 
-function Login({ onLogin }) {
+function Login({ onLogin, t }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -17,46 +17,44 @@ function Login({ onLogin }) {
     if (response.ok) {
       onLogin(data.token)
     } else if (response.status === 429) {
-      setError('Too many attempts. Please wait a minute and try again.')
+      setError('loginTooMany')
     } else {
-      setError('Wrong username or password')
+      setError('loginWrong')
     }
   }
   return (
     <div className="card">
       <h2>
-        Company login{' '}
+        {t.companyLogin}{' '}
         <button
           className="info-button"
           onClick={() => setShowInfo(!showInfo)}
-          aria-label="About this app"
+          aria-label={t.aboutApp}
         >
           i
         </button>
       </h2>
       {showInfo && (
         <p className="intro">
-          Track Pilot AI is a portfolio project: a trip management app for
-          drivers and couriers. Companies log in here to create and follow
-          trips. Drivers use the form below with a trip code.
+          {t.intro}
           <br />
-          Demo login: username <strong>demo</strong>, password{' '}
+          {t.demoLogin}: {t.username} <strong>demo</strong>, {t.password}{' '}
           <strong>demo123456789</strong>
         </p>
       )}
       <input
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        placeholder="Username"
+        placeholder={t.username}
       />
       <input
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="Password"
+        placeholder={t.password}
       />
-      <button onClick={login}>Log in</button>
-      {error && <p className="error">{error}</p>}
+      <button onClick={login}>{t.login}</button>
+      {error && <p className="error">{t[error]}</p>}
     </div>
   )
 }

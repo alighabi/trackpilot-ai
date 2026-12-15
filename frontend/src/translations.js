@@ -15,6 +15,16 @@ export const translations = {
     tooMany: 'Troppe richieste. Aspetta un minuto.',
     assigned: 'Assegnato',
     arrive: 'Sono arrivato',
+    companyLogin: 'Accesso aziende',
+    aboutApp: 'Informazioni su questa app',
+    intro:
+      'Track Pilot AI è un progetto portfolio per gestire i viaggi di autisti e corrieri. Le aziende accedono qui per creare e seguire i viaggi. Gli autisti usano il modulo qui sotto con il codice del viaggio.',
+    demoLogin: 'Accesso demo',
+    username: 'Utente',
+    password: 'Password',
+    login: 'Accedi',
+    loginTooMany: 'Troppi tentativi. Aspetta un minuto e riprova.',
+    loginWrong: 'Utente o password errati',
   },
   en: {
     driver: 'Driver',
@@ -31,5 +41,15 @@ export const translations = {
     notFound: 'Trip not found',
     tooMany: 'Too many requests. Please wait a minute.',
     assigned: 'Assigned',
+    companyLogin: 'Company login',
+    aboutApp: 'About this app',
+    intro:
+      'Track Pilot AI is a portfolio project: a trip management app for drivers and couriers. Companies log in here to create and follow trips. Drivers use the form below with a trip code.',
+    demoLogin: 'Demo login',
+    username: 'Username',
+    password: 'Password',
+    login: 'Log in',
+    loginTooMany: 'Too many attempts. Please wait a minute and try again.',
+    loginWrong: 'Wrong username or password',
   },
 }
