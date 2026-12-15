@@ -115,7 +115,7 @@ function App() {
         {trip && (
           <div>
             <h2>
-              {trip.origin}  {trip.destination}
+              {trip.origin} {trip.destination}
             </h2>
             <p>
               Status: <StatusBadge status={trip.status} />
