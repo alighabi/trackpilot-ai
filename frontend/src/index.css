@@ -139,3 +139,13 @@ body {
   font-weight: 600;
   margin-top: 0.5rem;
 }
+
+.language-select {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+}

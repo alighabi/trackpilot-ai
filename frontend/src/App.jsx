@@ -6,6 +6,7 @@ import Login from './Login'
 import { API_URL } from './api'
 import Background from './Background'
 import Footer from './Footer'
+import { translations } from './translations'
 
 function App() {
   const [code, setCode] = useState('')
@@ -13,6 +14,8 @@ function App() {
   const [error, setError] = useState('')
   const [trips, setTrips] = useState([])
   const [token, setToken] = useState(localStorage.getItem('token') || '')
+  const [lang, setLang] = useState('en')
+  const t = translations[lang]
 
   function handleLogin(newToken) {
     localStorage.setItem('token', newToken)
@@ -84,6 +87,14 @@ function App() {
     <div>
       <Background />
       <h1>Track Pilot AI</h1>
+      <select
+        className="language-select"
+        value={lang}
+        onChange={(e) => setLang(e.target.value)}
+      >
+        <option value="it">Italiano</option>
+        <option value="en">English</option>
+      </select>
       {token ? (
         <>
           <button onClick={logout}>Log out</button>
@@ -94,17 +105,17 @@ function App() {
         <Login onLogin={handleLogin} />
       )}
       <div className="card">
-        <h2>Driver</h2>
+        <h2>{t.Driver}</h2>
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Enter trip code"
+          placeholder={t.placeholder}
         />
-        <button onClick={findTrip}>Find trip</button>
+        <button onClick={findTrip}>{t.find}</button>
         {trip && (
           <div>
             <h2>
-              {trip.origin} → {trip.destination}
+              {trip.origin}  {trip.destination}
             </h2>
             <p>
               Status: <StatusBadge status={trip.status} />
