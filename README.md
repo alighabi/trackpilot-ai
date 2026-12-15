@@ -86,8 +86,8 @@ The frontend reads one variable:
 - The demo account is shared, so its data may be reset at any time.
 - Drivers access a trip only through its unique code.
 - The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
-- There is no limit on login attempts yet.
 - Planned: an AI feature to analyze trip durations and suggest improvements.
 - Login tokens do not expire on their own: they are removed only when the user logs out.
 - Planned: token expiry (access and refresh tokens), Docker, and explicit HTTPS settings.
+
 
