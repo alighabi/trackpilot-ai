@@ -155,7 +155,7 @@ function App() {
         )}
         {error && <p className="error">{error}</p>}
       </div>
-      <Footer />
+      <Footer t={t} />
     </div>
   )
 }

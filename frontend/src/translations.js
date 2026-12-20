@@ -33,6 +33,10 @@ export const translations = {
     createFailed: 'Impossibile creare il viaggio',
     allTrips: 'Tutti i viaggi',
     logout: 'Esci',
+    builtBy: 'Creato da Mohamed Ali Ghabi mentre impara lo sviluppo full stack',
+    sourceCode: 'Codice sorgente su GitHub',
+    demoNote:
+      'Solo demo: non inserire dati personali reali. L app salva un token di accesso nel browser e non usa cookie di tracciamento o pubblicità.',
   },
   en: {
     driver: 'Driver',
@@ -67,5 +71,9 @@ export const translations = {
     createFailed: 'Could not create trip',
     allTrips: 'All trips',
     logout: 'Log out',
+    builtBy: 'Built by Mohamed Ali Ghabi while learning full stack development',
+    sourceCode: 'Source code on GitHub',
+    demoNote:
+      'Demo only: please do not enter real personal data. The app keeps a login token in your browser and uses no tracking or advertising cookies.',
   },
 }
