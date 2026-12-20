@@ -1,6 +1,7 @@
 export const translations = {
   it: {
     driver: 'Autista',
+    locale: 'it-IT',
     placeholder: 'Inserisci il codice del viaggio',
     find: 'Cerca viaggio',
     status: 'Stato',
@@ -40,6 +41,7 @@ export const translations = {
   },
   en: {
     driver: 'Driver',
+    locale: 'en-GB',
     placeholder: 'Enter trip code',
     find: 'Find trip',
     status: 'Status',
@@ -78,6 +80,7 @@ export const translations = {
   },
   es: {
     driver: 'Conductor',
+    locale: 'es-ES',
     placeholder: 'Introduce el código del viaje',
     find: 'Buscar viaje',
     status: 'Estado',

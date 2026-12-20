@@ -138,18 +138,20 @@ function App() {
             )}
             {trip.started_at && (
               <p>
-                {t.started}: {new Date(trip.started_at).toLocaleString('it-IT')}
+                {t.started}:{' '}
+                {new Date(trip.started_at).toLocaleString(t.locale)}
               </p>
             )}
             {trip.arrived_at && (
               <p>
-                {t.arrived}: {new Date(trip.arrived_at).toLocaleString('it-IT')}
+                {t.arrived}:{' '}
+                {new Date(trip.arrived_at).toLocaleString(t.locale)}
               </p>
             )}
             {trip.finished_at && (
               <p>
                 {t.finished}:{' '}
-                {new Date(trip.finished_at).toLocaleString('it-IT')}
+                {new Date(trip.finished_at).toLocaleString(t.locale)}
               </p>
             )}
             {trip.duration && (
