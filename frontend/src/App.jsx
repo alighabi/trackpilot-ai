@@ -97,9 +97,9 @@ function App() {
       </select>
       {token ? (
         <>
-          <button onClick={logout}>Log out</button>
+          <button onClick={logout}>{t.logout}</button>
           <CreateTrip onCreated={loadTrips} token={token} t={t} />
-          <TripList trips={trips} />
+          <TripList trips={trips} t={t} />
         </>
       ) : (
         <Login onLogin={handleLogin} t={t} />

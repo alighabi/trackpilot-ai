@@ -31,6 +31,8 @@ export const translations = {
     create: 'Crea',
     tripCode: 'Codice viaggio',
     createFailed: 'Impossibile creare il viaggio',
+    allTrips: 'Tutti i viaggi',
+    logout: 'Esci',
   },
   en: {
     driver: 'Driver',
@@ -63,5 +65,7 @@ export const translations = {
     create: 'Create',
     tripCode: 'Trip code',
     createFailed: 'Could not create trip',
+    allTrips: 'All trips',
+    logout: 'Log out',
   },
 }
