@@ -161,3 +161,24 @@ class DriverThrottleTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 429)
 
+class CodeExpiryTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def make_finished_trip(self, hours_ago):
+        trip = Trip.objects.create(origin='A', destination='B')
+        trip.status = 'finished'
+        trip.finished_at = timezone.now() - timedelta(hours=hours_ago)
+        trip.save()
+        return trip
+
+    def test_recent_finished_trip_is_still_visible(self):
+        trip = self.make_finished_trip(1)
+        response = self.client.get('/api/driver/' + trip.code + '/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_old_finished_trip_is_not_found(self):
+        trip = self.make_finished_trip(25)
+        response = self.client.get('/api/driver/' + trip.code + '/')
+        self.assertEqual(response.status_code, 404)
+

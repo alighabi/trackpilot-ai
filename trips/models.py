@@ -1,6 +1,8 @@
 import secrets
 from django.db import models
 from django.conf import settings
+from datetime import timedelta
+from django.utils import timezone
 
 # Create your models here.
 class Trip(models.Model):
@@ -40,3 +42,7 @@ class Trip(models.Model):
                     self.code = new_code
                     break
         super().save(*args, **kwargs)
+    def code_expired(self):
+        if self.finished_at is None:
+            return False
+        return timezone.now() - self.finished_at > timedelta(hours=24)

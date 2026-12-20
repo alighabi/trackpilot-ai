@@ -9,6 +9,13 @@ from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from django.http import Http404
+
+def get_driver_trip(code):
+    trip = get_object_or_404(Trip, code=code)
+    if trip.code_expired():
+        raise Http404
+    return trip
 
 class TripViewSet(viewsets.ModelViewSet):
     queryset = Trip.objects.all()
@@ -28,12 +35,15 @@ class DriverTripView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     throttle_classes = [AnonRateThrottle]
 
+    def get_object(self):
+        return get_driver_trip(self.kwargs['code'])
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([AnonRateThrottle])
 def start_trip(request, code):
-    trip = get_object_or_404(Trip, code=code)
+    trip = get_driver_trip(code)
     if trip.status != 'assigned':
         return Response({'error': 'Trip already started'}, status=400)
     trip.status = 'started'
@@ -46,7 +56,7 @@ def start_trip(request, code):
 @permission_classes([AllowAny])
 @throttle_classes([AnonRateThrottle])
 def arrive_trip(request, code):
-    trip = get_object_or_404(Trip, code=code)
+    trip = get_driver_trip(code)
     if trip.status != 'started':
         return Response({'error': 'Trip not started'}, status=400)
     trip.status = 'arrived'
@@ -59,7 +69,7 @@ def arrive_trip(request, code):
 @permission_classes([AllowAny])
 @throttle_classes([AnonRateThrottle])
 def finish_trip(request, code):
-    trip = get_object_or_404(Trip, code=code)
+    trip = get_driver_trip(code)
     if trip.status != 'arrived':
         return Response({'error': 'Trip not arrived'}, status=400)
     trip.status = 'finished'

@@ -38,6 +38,7 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Real logout (the token is deleted on the server) and a limit of 5 login attempts per minute
 - Tests run automatically on GitHub for every push
 - Multilingual interface (Italian, English, Spanish) with a language selector: the choice is remembered in the browser and dates follow the selected language
+- Driver codes stop working 24 hours after the trip is finished
 
 ## Getting started
 
