@@ -1,21 +1,30 @@
-from django.shortcuts import render
-from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
-from rest_framework import viewsets, generics
-from .models import Trip
-from .serializers import TripSerializer
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
-from rest_framework.response import Response
+from rest_framework import generics, viewsets
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.permissions import AllowAny
-from django.http import Http404
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+from .models import Trip
+from .serializers import TripSerializer
+
 
 def get_driver_trip(code):
     trip = get_object_or_404(Trip, code=code)
     if trip.code_expired():
         raise Http404
     return trip
+
 
 class TripViewSet(viewsets.ModelViewSet):
     queryset = Trip.objects.all()
@@ -77,12 +86,23 @@ def finish_trip(request, code):
     trip.save()
     return Response(TripSerializer(trip).data)
 
+
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def logout_view(request):
-    request.user.auth_token.delete()
+    refresh = request.data.get('refresh')
+    if not refresh:
+        return Response({'error': 'Refresh token required'}, status=400)
+    try:
+        RefreshToken(refresh).blacklist()
+    except TokenError:
+        return Response({'error': 'Invalid token'}, status=400)
     return Response(status=204)
 
-class LoginView(ObtainAuthToken):
+
+class LoginView(TokenObtainPairView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'login'
     
+
