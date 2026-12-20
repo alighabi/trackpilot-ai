@@ -1,5 +1,6 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     TripViewSet,
     DriverTripView,
@@ -19,6 +20,7 @@ urlpatterns = router.urls + [
     path('driver/<str:code>/arrive/', arrive_trip),
     path('driver/<str:code>/finish/', finish_trip),
     path('login/', LoginView.as_view()),
+    path('refresh/', TokenRefreshView.as_view()),
     path('logout/', logout_view),
 ]
 
