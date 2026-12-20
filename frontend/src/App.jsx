@@ -98,7 +98,7 @@ function App() {
       {token ? (
         <>
           <button onClick={logout}>Log out</button>
-          <CreateTrip onCreated={loadTrips} token={token} />
+          <CreateTrip onCreated={loadTrips} token={token} t={t} />
           <TripList trips={trips} />
         </>
       ) : (

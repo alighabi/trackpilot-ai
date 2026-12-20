@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_URL } from './api'
 
-function CreateTrip({ onCreated, token }) {
+function CreateTrip({ onCreated, token, t }) {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [createdCode, setCreatedCode] = useState('')
@@ -25,26 +25,30 @@ function CreateTrip({ onCreated, token }) {
       setError('')
       onCreated()
     } else {
-      setError('Could not create trip')
+      setError('createFailed')
     }
   }
 
   return (
     <div className="card">
-      <h2>New trip</h2>
+      <h2>{t.newTrip}</h2>
       <input
         value={origin}
         onChange={(e) => setOrigin(e.target.value)}
-        placeholder="Origin"
+        placeholder={t.origin}
       />
       <input
         value={destination}
         onChange={(e) => setDestination(e.target.value)}
-        placeholder="Destination"
+        placeholder={t.destination}
       />
-      <button onClick={createTrip}>Create</button>
-      {createdCode && <p>Trip code: {createdCode}</p>}
-      {error && <p>{error}</p>}
+      <button onClick={createTrip}>{t.create}</button>
+      {createdCode && (
+        <p>
+          {t.tripCode}: {createdCode}
+        </p>
+      )}
+      {error && <p className="error">{t[error]}</p>}
     </div>
   )
 }
