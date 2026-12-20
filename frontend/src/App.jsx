@@ -14,8 +14,13 @@ function App() {
   const [error, setError] = useState('')
   const [trips, setTrips] = useState([])
   const [token, setToken] = useState(localStorage.getItem('token') || '')
-  const [lang, setLang] = useState('en')
+  const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
   const t = translations[lang]
+
+  function changeLang(newLang) {
+    setLang(newLang)
+    localStorage.setItem('lang', newLang)
+  }
 
   function handleLogin(newToken) {
     localStorage.setItem('token', newToken)
@@ -90,7 +95,7 @@ function App() {
       <select
         className="language-select"
         value={lang}
-        onChange={(e) => setLang(e.target.value)}
+        onChange={(e) => changeLang(e.target.value)}
       >
         <option value="it">Italiano</option>
         <option value="en">English</option>
