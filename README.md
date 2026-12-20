@@ -37,6 +37,7 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Automated tests also cover trip ownership
 - Real logout (the token is deleted on the server) and a limit of 5 login attempts per minute
 - Tests run automatically on GitHub for every push
+- Multilingual interface (Italian, English, Spanish) with a language selector: the choice is remembered in the browser and dates follow the selected language
 
 ## Getting started
 
@@ -89,5 +90,7 @@ The frontend reads one variable:
 - Planned: an AI feature to analyze trip durations and suggest improvements.
 - Login tokens do not expire on their own: they are removed only when the user logs out.
 - Planned: token expiry (access and refresh tokens), Docker, and explicit HTTPS settings.
+- Translations were drafted with AI assistance and have not been reviewed by native speakers yet.
+- Planned: more languages (French, German, Romanian, Albanian, Portuguese, Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi), and Arabic last, with a right-to-left layout.
 
 
