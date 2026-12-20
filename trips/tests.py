@@ -69,14 +69,15 @@ class AuthApiTests(TestCase):
             {'username': 'company', 'password': 'test-pass-123'},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn('token', response.json())
+        self.assertIn('access', response.json())
+        self.assertIn('refresh', response.json())
 
     def test_login_with_wrong_password_fails(self):
         response = self.client.post(
             '/api/login/',
             {'username': 'company', 'password': 'wrong-password'},
         )
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 401)
         self.assertNotIn('token', response.json())
 
 class OwnershipTests(TestCase):
@@ -88,7 +89,7 @@ class OwnershipTests(TestCase):
 
     def auth(self, username):
         response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
-        return {'HTTP_AUTHORIZATION': 'Token ' + response.json()['token']}
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
 
     def test_user_sees_only_own_trips(self):
         response = self.client.get('/api/trips/', **self.auth('bob'))
@@ -113,13 +114,26 @@ class OwnershipTests(TestCase):
         trip = Trip.objects.get(code=response.json()['code'])
         self.assertEqual(trip.owner, self.bob)
 
-    def test_logout_deletes_the_token(self):
-        headers = self.auth('alice')
-        response = self.client.post('/api/logout/', **headers)
+    def test_logout_blacklists_the_refresh_token(self):
+        login = self.client.post(
+            '/api/login/',
+            {'username': 'alice', 'password': 'test-pass-123'},
+        )
+        refresh = login.json()['refresh']
+        response = self.client.post('/api/logout/', {'refresh': refresh})
         self.assertEqual(response.status_code, 204)
-        response = self.client.get('/api/trips/', **headers)
+        response = self.client.post('/api/refresh/', {'refresh': refresh})
         self.assertEqual(response.status_code, 401)
 
+    def test_refresh_gives_a_new_access_token(self):
+        login = self.client.post(
+            '/api/login/',
+            {'username': 'alice', 'password': 'test-pass-123'},
+        )
+        refresh = login.json()['refresh']
+        response = self.client.post('/api/refresh/', {'refresh': refresh})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.json())
     def test_company_cannot_set_status_or_code(self):
         response = self.client.post(
             '/api/trips/',
@@ -144,7 +158,7 @@ class LoginThrottleTests(TestCase):
         data = {'username': 'company', 'password': 'wrong'}
         for _ in range(5):
             response = self.client.post('/api/login/', data)
-            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.status_code, 401)
         response = self.client.post('/api/login/', data)
         self.assertEqual(response.status_code, 429)
 
