@@ -62,6 +62,11 @@ function App() {
     }
   }, [token])
 
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+  }, [lang])
+
   async function findTrip() {
     const response = await fetch(API_URL + '/api/driver/' + code + '/')
     if (response.ok) {
@@ -113,6 +118,7 @@ function App() {
         <option value="zh">中文</option>
         <option value="bn">বাংলা</option>
         <option value="hi">हिन्दी</option>
+        <option value="ar">العربية</option>
       </select>
       {token ? (
         <>
