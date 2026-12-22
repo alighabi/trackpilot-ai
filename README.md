@@ -32,10 +32,10 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Automated backend tests for the trip model and the driver API
 - Live list of all trips for the company
 - Colored status badges
-- Token authentication for the company area (the driver only needs the trip code)
+- JWT authentication for the company area: short-lived access token (15 minutes) and refresh token (1 day), renewed automatically (the driver only needs the trip code)
 - Each trip belongs to a company: users see and edit only their own trips
 - Automated tests also cover trip ownership
-- Real logout (the token is deleted on the server) and a limit of 5 login attempts per minute
+- Real logout (the refresh token is blacklisted on the server) and a limit of 5 login attempts per minute
 - Tests run automatically on GitHub for every push
 - Multilingual interface (Italian, English, Spanish) with a language selector: the choice is remembered in the browser and dates follow the selected language
 - Driver codes stop working 24 hours after the trip is finished
@@ -89,8 +89,8 @@ The frontend reads one variable:
 - Drivers access a trip only through its unique code.
 - The free hosting plan puts the server to sleep after inactivity, so the first request can be slow.
 - Planned: an AI feature to analyze trip durations and suggest improvements.
-- Login tokens do not expire on their own: they are removed only when the user logs out.
-- Planned: token expiry (access and refresh tokens), Docker, and explicit HTTPS settings.
+- Tokens are stored in the browser's localStorage. Storing them in httpOnly cookies would be safer against script injection (XSS).
+- Planned: Docker and explicit HTTPS settings.
 - Translations were drafted with AI assistance and have not been reviewed by native speakers yet.
 - Planned: more languages (French, German, Romanian, Albanian, Portuguese, Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi), and Arabic last, with a right-to-left layout.
 
