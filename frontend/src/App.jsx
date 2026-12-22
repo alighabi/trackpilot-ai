@@ -3,7 +3,7 @@ import CreateTrip from './CreateTrip'
 import TripList from './TripList'
 import StatusBadge from './StatusBadge'
 import Login from './Login'
-import { API_URL } from './api'
+import { API_URL, authFetch } from './api'
 import Background from './Background'
 import Footer from './Footer'
 import { translations } from './translations'
@@ -13,7 +13,7 @@ function App() {
   const [trip, setTrip] = useState(null)
   const [error, setError] = useState('')
   const [trips, setTrips] = useState([])
-  const [token, setToken] = useState(localStorage.getItem('token') || '')
+  const [token, setToken] = useState(localStorage.getItem('access') || '')
   const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
   const t = translations[lang]
 
@@ -22,21 +22,21 @@ function App() {
     localStorage.setItem('lang', newLang)
   }
 
-  function handleLogin(newToken) {
-    localStorage.setItem('token', newToken)
-    setToken(newToken)
+  function handleLogin(access, refresh) {
+    localStorage.setItem('access', access)
+    localStorage.setItem('refresh', refresh)
+    setToken(access)
   }
 
   function clearSession() {
-    localStorage.removeItem('token')
+    localStorage.removeItem('access')
+    localStorage.removeItem('refresh')
     setToken('')
     setTrips([])
   }
 
   async function loadTrips() {
-    const response = await fetch(API_URL + '/api/trips/', {
-      headers: { Authorization: 'Token ' + token },
-    })
+    const response = await authFetch(API_URL + '/api/trips/')
     if (response.ok) {
       setTrips(await response.json())
     } else {
@@ -48,7 +48,8 @@ function App() {
     try {
       await fetch(API_URL + '/api/logout/', {
         method: 'POST',
-        headers: { Authorization: 'Token ' + token },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh: localStorage.getItem('refresh') }),
       })
     } finally {
       clearSession()
@@ -104,7 +105,7 @@ function App() {
       {token ? (
         <>
           <button onClick={logout}>{t.logout}</button>
-          <CreateTrip onCreated={loadTrips} token={token} t={t} />
+          <CreateTrip onCreated={loadTrips} t={t} />
           <TripList trips={trips} t={t} />
         </>
       ) : (

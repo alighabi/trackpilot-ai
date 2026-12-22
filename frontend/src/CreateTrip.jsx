@@ -1,22 +1,18 @@
 import { useState } from 'react'
-import { API_URL } from './api'
+import { API_URL, authFetch } from './api'
 
-function CreateTrip({ onCreated, token, t }) {
+function CreateTrip({ onCreated, t }) {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [createdCode, setCreatedCode] = useState('')
   const [error, setError] = useState('')
 
   async function createTrip() {
-    const response = await fetch(API_URL + '/api/trips/', {
+    const response = await authFetch(API_URL + '/api/trips/', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Token ' + token,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ origin, destination }),
     })
-
     const data = await response.json()
     if (response.ok) {
       setCreatedCode(data.code)

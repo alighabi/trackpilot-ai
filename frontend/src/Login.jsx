@@ -15,7 +15,7 @@ function Login({ onLogin, t }) {
     })
     const data = await response.json()
     if (response.ok) {
-      onLogin(data.token)
+      onLogin(data.access, data.refresh)
     } else if (response.status === 429) {
       setError('loginTooMany')
     } else {
