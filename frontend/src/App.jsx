@@ -102,6 +102,12 @@ function App() {
         <option value="en">English</option>
         <option value="es">Español</option>
         <option value="ro">Română</option>
+        <option value="sq">Shqip</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="pt">Português</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="fil">Filipino</option>
       </select>
       {token ? (
         <>
