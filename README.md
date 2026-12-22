@@ -37,7 +37,7 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Automated tests also cover trip ownership
 - Real logout (the refresh token is blacklisted on the server) and a limit of 5 login attempts per minute
 - Tests run automatically on GitHub for every push
-- Multilingual interface (Italian, English, Spanish, Romanian) with a language selector: the choice is remembered in the browser and dates follow the selected language
+- Multilingual interface with 15 languages (Italian, English, Spanish, Romanian, Albanian, German, French, Portuguese, Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi) and a language selector: the choice is remembered in the browser and dates follow the selected language
 - Driver codes stop working 24 hours after the trip is finished
 
 ## Getting started
@@ -92,6 +92,6 @@ The frontend reads one variable:
 - Tokens are stored in the browser's localStorage. Storing them in httpOnly cookies would be safer against script injection (XSS).
 - Planned: Docker and explicit HTTPS settings.
 - Translations were drafted with AI assistance and have not been reviewed by native speakers yet.
-- Planned: more languages (French, German, Albanian, Portuguese, Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi), and Arabic last, with a right-to-left layout.
+- Planned: Arabic, with a right-to-left layout. All translations were drafted with AI assistance and have not been reviewed by native speakers yet.
 
 
