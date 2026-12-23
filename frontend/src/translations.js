@@ -83,6 +83,8 @@ export const translations = {
       'Demo only: please do not enter real personal data. The app keeps a login token in your browser and uses no tracking or advertising cookies.',
   },
   es: {
+    homeDriver: 'Conductor',
+    homeCompany: 'Empresa',
     driver: 'Conductor',
     locale: 'es-ES',
     placeholder: 'Introduce el código del viaje',
@@ -123,6 +125,8 @@ export const translations = {
       'Solo demo: no introduzcas datos personales reales. La app guarda un token de acceso en el navegador y no usa cookies de seguimiento ni publicidad.',
   },
   ro: {
+    homeDriver: 'Șofer',
+    homeCompany: 'Companie',
     locale: 'ro-RO',
     driver: 'Șofer',
     placeholder: 'Introdu codul călătoriei',
@@ -164,6 +168,8 @@ export const translations = {
       'Doar demo: nu introduce date personale reale. Aplicația păstrează un token de acces în browser și nu folosește cookie-uri de urmărire sau publicitate.',
   },
   sq: {
+    homeDriver: 'Shofer',
+    homeCompany: 'Kompani',
     locale: 'sq-AL',
     driver: 'Shofer',
     placeholder: 'Shkruaj kodin e udhëtimit',
@@ -204,6 +210,8 @@ export const translations = {
       'Vetëm demo: mos fut të dhëna personale reale. Aplikacioni ruan një token hyrjeje në shfletues dhe nuk përdor cookie gjurmimi apo reklamash.',
   },
   de: {
+    homeDriver: 'Fahrer',
+    homeCompany: 'Unternehmen',
     locale: 'de-DE',
     driver: 'Fahrer',
     placeholder: 'Fahrtcode eingeben',
@@ -245,6 +253,8 @@ export const translations = {
       'Nur Demo: Bitte gib keine echten persönlichen Daten ein. Die App speichert ein Login-Token im Browser und verwendet keine Tracking- oder Werbe-Cookies.',
   },
   fr: {
+    homeDriver: 'Chauffeur',
+    homeCompany: 'Entreprise',
     locale: 'fr-FR',
     driver: 'Chauffeur',
     placeholder: 'Saisissez le code du trajet',
@@ -286,6 +296,8 @@ export const translations = {
       "Démo uniquement : ne saisissez pas de données personnelles réelles. L'application conserve un jeton de connexion dans le navigateur et n'utilise aucun cookie de suivi ou de publicité.",
   },
   pt: {
+    homeDriver: 'Motorista',
+    homeCompany: 'Empresa',
     locale: 'pt-BR',
     driver: 'Motorista',
     placeholder: 'Digite o código da viagem',
@@ -326,6 +338,8 @@ export const translations = {
       'Apenas demonstração: não insira dados pessoais reais. O app guarda um token de login no navegador e não usa cookies de rastreamento ou publicidade.',
   },
   id: {
+    homeDriver: 'Pengemudi',
+    homeCompany: 'Perusahaan',
     locale: 'id-ID',
     driver: 'Pengemudi',
     placeholder: 'Masukkan kode perjalanan',
@@ -366,6 +380,8 @@ export const translations = {
       'Hanya demo: jangan masukkan data pribadi yang asli. Aplikasi menyimpan token masuk di peramban dan tidak memakai cookie pelacakan atau iklan.',
   },
   fil: {
+    homeDriver: 'Tsuper',
+    homeCompany: 'Kumpanya',
     locale: 'fil-PH',
     driver: 'Driver',
     placeholder: 'Ilagay ang code ng biyahe',
@@ -407,6 +423,8 @@ export const translations = {
       'Demo lamang: huwag maglagay ng totoong personal na data. Nag-iimbak ang app ng login token sa browser at hindi gumagamit ng tracking o advertising cookies.',
   },
   ja: {
+    homeDriver: 'ドライバー',
+    homeCompany: '企業',
     locale: 'ja-JP',
     driver: 'ドライバー',
     placeholder: '運行コードを入力',
@@ -447,6 +465,8 @@ export const translations = {
       'デモ専用です。実際の個人情報は入力しないでください。このアプリはログイン用トークンをブラウザに保存し、追跡用や広告用のCookieは使用しません。',
   },
   ru: {
+    homeDriver: 'Водитель',
+    homeCompany: 'Компания',
     locale: 'ru-RU',
     driver: 'Водитель',
     placeholder: 'Введите код рейса',
@@ -487,6 +507,8 @@ export const translations = {
       'Только демо: не вводите реальные личные данные. Приложение хранит токен входа в браузере и не использует cookie для отслеживания или рекламы.',
   },
   zh: {
+    homeDriver: '司机',
+    homeCompany: '公司',
     locale: 'zh-CN',
     driver: '司机',
     placeholder: '输入行程代码',
@@ -527,6 +549,8 @@ export const translations = {
   },
 
   bn: {
+    homeDriver: 'চালক',
+    homeCompany: 'কোম্পানি',
     locale: 'bn-BD',
     driver: 'চালক',
     placeholder: 'ট্রিপের কোড লিখুন',
@@ -566,6 +590,8 @@ export const translations = {
       'শুধু ডেমো: আসল ব্যক্তিগত তথ্য দেবেন না। অ্যাপটি ব্রাউজারে একটি লগইন টোকেন রাখে এবং ট্র্যাকিং বা বিজ্ঞাপনের কুকি ব্যবহার করে না।',
   },
   hi: {
+    homeDriver: 'ड्राइवर',
+    homeCompany: 'कंपनी',
     locale: 'hi-IN',
     driver: 'ड्राइवर',
     placeholder: 'यात्रा का कोड दर्ज करें',
@@ -605,6 +631,8 @@ export const translations = {
       'केवल डेमो: असली व्यक्तिगत जानकारी दर्ज न करें। यह ऐप ब्राउज़र में एक लॉगिन टोकन रखता है और ट्रैकिंग या विज्ञापन कुकी का उपयोग नहीं करता।',
   },
   ar: {
+    homeDriver: 'سائق',
+    homeCompany: 'شركة',
     locale: 'ar-EG',
     driver: 'السائق',
     placeholder: 'أدخل رمز الرحلة',
