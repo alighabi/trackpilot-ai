@@ -1,15 +1,20 @@
 import { Link } from 'react-router-dom'
+import { User, Building2 } from 'lucide-react'
 
 function Home({ t }) {
   return (
     <div className="home">
-      <h1>Track Pilot AI</h1>
+      <header className="site-header">
+        <span className="logo-box">Track Pilot AI</span>
+      </header>
       <div className="home-choices">
         <Link to="/driver" className="home-card">
-          {t.homeDriver}
+          <User size={44} />
+          <span>{t.homeDriver}</span>
         </Link>
         <Link to="/company" className="home-card">
-          {t.homeCompany}
+          <Building2 size={44} />
+          <span>{t.homeCompany}</span>
         </Link>
       </div>
     </div>
