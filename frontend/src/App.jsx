@@ -9,7 +9,7 @@ import { translations } from './translations'
 
 function App() {
   const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
-  const t = translations[lang]
+  const t = { ...translations.en, ...translations[lang] }
 
   function changeLang(newLang) {
     setLang(newLang)

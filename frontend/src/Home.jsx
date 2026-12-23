@@ -4,9 +4,9 @@ import { User, Building2 } from 'lucide-react'
 function Home({ t }) {
   return (
     <div className="home">
-      <header className="site-header">
+      <div className="home-logo">
         <span className="logo-box">Track Pilot AI</span>
-      </header>
+      </div>
       <div className="home-choices">
         <Link to="/driver" className="home-card">
           <User size={44} />
