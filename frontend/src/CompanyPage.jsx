@@ -50,11 +50,14 @@ function CompanyPage({ t }) {
 
   return (
     <div>
-      <h1>Track Pilot AI</h1>
+      <header className="company-header">
+        <span className="logo-box">Track Pilot AI</span>
+        <span className="company-name"></span>
+        {token && <button onClick={logout}>{t.logout}</button>}
+      </header>
 
       {token ? (
         <>
-          <button onClick={logout}>{t.logout}</button>
           <CreateTrip onCreated={loadTrips} t={t} />
           <TripList trips={trips} t={t} />
         </>
