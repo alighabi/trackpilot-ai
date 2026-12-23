@@ -45,6 +45,7 @@ function App() {
         <option value="bn">বাংলা</option>
         <option value="hi">हिन्दी</option>
         <option value="ar">العربية</option>
+        <option value="pa">ਪੰਜਾਬੀ</option>
       </select>
       <Routes>
         <Route path="/" element={<Home t={t} />} />
