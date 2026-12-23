@@ -1,6 +1,8 @@
 export const translations = {
   it: {
     driver: 'Autista',
+    homeDriver: 'Autista',
+    homeCompany: 'Azienda',
     locale: 'it-IT',
     placeholder: 'Inserisci il codice del viaggio',
     find: 'Cerca viaggio',
@@ -41,6 +43,8 @@ export const translations = {
   },
   en: {
     driver: 'Driver',
+    homeDriver: 'Driver',
+    homeCompany: 'Company',
     locale: 'en-GB',
     placeholder: 'Enter trip code',
     find: 'Find trip',
