@@ -3,9 +3,9 @@ from django.core.cache import cache
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
-
+from .models import Trip, CompanyProfile
 # Create your tests here.
-from .models import Trip
+
 
 
 class TripModelTests(TestCase):
@@ -195,4 +195,32 @@ class CodeExpiryTests(TestCase):
         trip = self.make_finished_trip(25)
         response = self.client.get('/api/driver/' + trip.code + '/')
         self.assertEqual(response.status_code, 404)
+
+
+class MeApiTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username='acme', password='pass12345pass'
+        )
+
+    def headers(self):
+        response = self.client.post(
+            '/api/login/', {'username': 'acme', 'password': 'pass12345pass'}
+        )
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_me_requires_login(self):
+        response = self.client.get('/api/me/')
+        self.assertEqual(response.status_code, 401)
+
+    def test_me_returns_company_name(self):
+        CompanyProfile.objects.create(user=self.user, name='Ali Transport')
+        response = self.client.get('/api/me/', **self.headers())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['company_name'], 'Ali Transport')
+
+    def test_me_company_name_is_empty_without_profile(self):
+        response = self.client.get('/api/me/', **self.headers())
+        self.assertEqual(response.json()['company_name'], '')
 

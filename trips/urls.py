@@ -9,6 +9,7 @@ from .views import (
     finish_trip,
     logout_view,
     LoginView,
+    me_view,
 )
 
 router = DefaultRouter()
@@ -22,6 +23,7 @@ urlpatterns = router.urls + [
     path('login/', LoginView.as_view()),
     path('refresh/', TokenRefreshView.as_view()),
     path('logout/', logout_view),
+    path('me/', me_view),
 ]
 
 

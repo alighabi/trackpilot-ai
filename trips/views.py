@@ -104,5 +104,16 @@ def logout_view(request):
 class LoginView(TokenObtainPairView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'login'
+
+    
+@api_view(['GET'])
+def me_view(request):
+    profile = getattr(request.user, 'company_profile', None)
+    return Response(
+        {
+            'username': request.user.username,
+            'company_name': profile.name if profile else '',
+        }
+    )
     
 
