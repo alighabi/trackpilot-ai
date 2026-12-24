@@ -194,7 +194,7 @@ body {
   border-color: #185fa5;
 }
 
-.company-header {
+.page-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -202,13 +202,13 @@ body {
   min-height: 60px;
 }
 
-.company-header .logo-box {
+.page-header .logo-box {
   position: absolute;
   top: 20px;
   left: 20px;
 }
 
-.company-header button {
+.page-header button {
   grid-column: 1;
   justify-self: start;
 }

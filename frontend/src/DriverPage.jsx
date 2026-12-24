@@ -35,7 +35,9 @@ function DriverPage({ t }) {
 
   return (
     <div>
-      <h1>Track Pilot AI</h1>
+      <header className="page-header">
+        <span className="logo-box">Track Pilot AI</span>
+      </header>
 
       <div className="card">
         <h2>{t.driver}</h2>

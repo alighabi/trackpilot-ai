@@ -50,7 +50,7 @@ function CompanyPage({ t }) {
 
   return (
     <div>
-      <header className="company-header">
+      <header className="page-header">
         <span className="logo-box">Track Pilot AI</span>
         <span className="company-name"></span>
         {token && <button onClick={logout}>{t.logout}</button>}
