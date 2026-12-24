@@ -113,6 +113,7 @@ def me_view(request):
         {
             'username': request.user.username,
             'company_name': profile.name if profile else '',
+            'logo_text': profile.logo_text if profile else '',
         }
     )
     

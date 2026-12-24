@@ -54,6 +54,7 @@ class CompanyProfile(models.Model):
         related_name='company_profile',
     )
     name = models.CharField(max_length=100)
+    logo_text = models.CharField(max_length=4, blank=True)
 
     def __str__(self):
         return self.name
