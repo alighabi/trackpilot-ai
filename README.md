@@ -38,7 +38,8 @@ The app runs on free hosting (Render for the frontend and the API, Neon for the 
 - Real logout (the refresh token is blacklisted on the server) and a limit of 5 login attempts per minute
 - Tests run automatically on GitHub for every push
 - HTTPS enforced in production: redirect to HTTPS, secure cookies and HSTS (enabled with the HTTPS_ONLY environment variable)
-- Multilingual interface with 16 languages (Italian, English, Spanish, Romanian, Albanian, German, French, Portuguese, Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi, Arabic) and a language selector: the choice is remembered in the browser, dates follow the selected language, and Arabic uses a right-to-left layout
+- Multilingual interface with 17 languages (Italian, English, Spanish, Romanian, Albanian, German, French, Portuguese,
+Indonesian, Filipino, Japanese, Russian, Chinese, Bengali, Hindi, Arabic, Punjabi) and a language selector: the choice is remembered in the
 - Driver codes stop working 24 hours after the trip is finished
 
 ## Getting started
