@@ -7,6 +7,8 @@ import { API_URL, authFetch } from './api'
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
   const [token, setToken] = useState(localStorage.getItem('access') || '')
+  const [companyName, setCompanyName] = useState('')
+  const [logoText, setLogoText] = useState('')
 
   function handleLogin(access, refresh) {
     localStorage.setItem('access', access)
@@ -19,6 +21,8 @@ function CompanyPage({ t }) {
     localStorage.removeItem('refresh')
     setToken('')
     setTrips([])
+    setCompanyName('')
+    setLogoText('')
   }
 
   async function loadTrips() {
@@ -27,6 +31,15 @@ function CompanyPage({ t }) {
       setTrips(await response.json())
     } else {
       clearSession()
+    }
+  }
+
+  async function loadMe() {
+    const response = await authFetch(API_URL + '/api/me/')
+    if (response.ok) {
+      const data = await response.json()
+      setCompanyName(data.company_name)
+      setLogoText(data.logo_text)
     }
   }
 
@@ -45,6 +58,7 @@ function CompanyPage({ t }) {
   useEffect(() => {
     if (token) {
       loadTrips()
+      loadMe()
     }
   }, [token])
 
@@ -52,7 +66,10 @@ function CompanyPage({ t }) {
     <div>
       <header className="page-header">
         <span className="logo-box">Track Pilot AI</span>
-        <span className="company-name"></span>
+        <div className="company-brand">
+          {logoText && <span className="company-logo">{logoText}</span>}
+          <span className="company-name">{companyName}</span>
+        </div>
         {token && <button onClick={logout}>{t.logout}</button>}
       </header>
 

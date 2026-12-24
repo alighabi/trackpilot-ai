@@ -210,13 +210,36 @@ body {
 
 .page-header button {
   grid-column: 1;
+  grid-row: 1;
   justify-self: start;
 }
 
-.company-name {
+.company-brand {
   grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.company-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #ba7517;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.company-name {
   color: #0c447c;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
