@@ -3,6 +3,7 @@ import CreateTrip from './CreateTrip'
 import TripList from './TripList'
 import Login from './Login'
 import { API_URL, authFetch } from './api'
+import TopLeft from './TopLeft'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -65,7 +66,7 @@ function CompanyPage({ t }) {
   return (
     <div>
       <header className="page-header">
-        <span className="logo-box">Track Pilot AI</span>
+        <TopLeft t={t} />
         <div className="company-brand">
           {logoText && <span className="company-logo">{logoText}</span>}
           <span className="company-name">{companyName}</span>

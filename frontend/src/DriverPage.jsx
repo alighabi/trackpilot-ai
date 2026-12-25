@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
 import { API_URL } from './api'
+import TopLeft from './TopLeft'
 
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
@@ -36,7 +37,7 @@ function DriverPage({ t }) {
   return (
     <div>
       <header className="page-header">
-        <span className="logo-box">Track Pilot AI</span>
+        <TopLeft t={t} />
       </header>
 
       <div className="card">

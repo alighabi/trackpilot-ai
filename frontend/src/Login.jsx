@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { API_URL } from './api'
+import { Eye, EyeOff } from 'lucide-react'
 
 function Login({ onLogin, t }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [showInfo, setShowInfo] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function login() {
     const response = await fetch(API_URL + '/api/login/', {
@@ -47,12 +49,22 @@ function Login({ onLogin, t }) {
         onChange={(e) => setUsername(e.target.value)}
         placeholder={t.username}
       />
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder={t.password}
-      />
+      <div className="password-field">
+        <input
+          type={showPassword ? 'text' : 'password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={t.password}
+        />
+        <button
+          type="button"
+          className="eye-button"
+          onClick={() => setShowPassword(!showPassword)}
+          aria-label={showPassword ? t.hidePassword : t.showPassword}
+        >
+          {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+        </button>
+      </div>
       <button onClick={login}>{t.login}</button>
       {error && <p className="error">{t[error]}</p>}
     </div>

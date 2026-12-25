@@ -203,9 +203,7 @@ body {
 }
 
 .page-header .logo-box {
-  position: absolute;
-  top: 20px;
-  left: 20px;
+  text-decoration: none;
 }
 
 .page-header button {
@@ -251,4 +249,49 @@ body {
 .home-logo .logo-box {
   padding: 10px 28px;
   font-size: 34px;
+}
+
+.password-field {
+  position: relative;
+  display: inline-block;
+}
+
+.password-field input {
+  padding-right: 40px;
+}
+
+.eye-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #0c447c;
+  cursor: pointer;
+}
+
+.top-left {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0c447c;
+  border: 2px solid #185fa5;
 }
