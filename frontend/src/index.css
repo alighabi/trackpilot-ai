@@ -342,3 +342,15 @@ body {
   font-size: 13px;
   font-weight: 600;
 }
+
+.route-button {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}

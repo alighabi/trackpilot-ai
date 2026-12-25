@@ -95,6 +95,20 @@ function DriverPage({ t }) {
             {trip.status === 'arrived' && (
               <button onClick={() => sendAction('finish')}>{t.finish}</button>
             )}
+            {trip.status === 'started' && (
+              <a
+                className="route-button"
+                href={
+                  'https://www.google.com/maps/dir/?api=1&destination=' +
+                  encodeURIComponent(trip.destination) +
+                  '&travelmode=driving'
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t.openRoute}
+              </a>
+            )}
             {trip.started_at && (
               <p>
                 {t.started}:{' '}
