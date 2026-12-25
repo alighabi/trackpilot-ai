@@ -70,6 +70,8 @@ function CompanyPage({ t }) {
       loadTrips()
       loadMe()
       loadDrivers()
+      const timer = setInterval(loadTrips, 30000)
+      return () => clearInterval(timer)
     }
   }, [token])
 
