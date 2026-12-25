@@ -1,4 +1,7 @@
 from django.http import Http404
+from datetime import timedelta
+
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, viewsets
@@ -133,5 +136,33 @@ class DriverViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+        
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_profile(request):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+
+    start = timezone.localtime().replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    end = start + timedelta(days=7)
+    trips = driver.trips.filter(
+        Q(planned_start__isnull=True) | Q(planned_start__lt=end)
+    ).exclude(status='finished', planned_start__lt=start)
+    trips = [trip for trip in trips if not trip.code_expired()]
+    trips.sort(
+        key=lambda trip: (trip.planned_start is None, trip.planned_start or start)
+    )
+    return Response(
+        {
+            'name': str(driver),
+            'trips': TripSerializer(trips, many=True).data,
+        }
+    )
     
 

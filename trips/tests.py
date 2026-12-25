@@ -359,3 +359,70 @@ class CompanyDriversTests(TestCase):
         response = self.client.get('/api/drivers/')
         self.assertEqual(response.status_code, 401)
 
+class DriverProfileTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.company = User.objects.create_user(username='alice', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.company, first_name='Anna', last_name='Rossi')
+        self.other = Driver.objects.create(owner=self.company, first_name='Bruno', last_name='Verdi')
+
+    def profile(self, code):
+        return self.client.post('/api/driver-profile/', {'code': code})
+
+    def make_trip(self, driver, **kwargs):
+        return Trip.objects.create(origin='A', destination='B', driver=driver, **kwargs)
+
+    def test_profile_with_valid_code(self):
+        self.make_trip(self.driver)
+        response = self.profile(self.driver.code)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['name'], 'Anna Rossi')
+        self.assertEqual(len(response.json()['trips']), 1)
+
+    def test_code_with_dash_and_lowercase_works(self):
+        code = self.driver.code[:3] + '-' + self.driver.code[3:]
+        response = self.profile(code.lower())
+        self.assertEqual(response.status_code, 200)
+
+    def test_wrong_code_is_rejected(self):
+        response = self.profile('ZZZZZZZZZZ')
+        self.assertEqual(response.status_code, 404)
+
+    def test_inactive_driver_is_rejected(self):
+        self.driver.active = False
+        self.driver.save()
+        response = self.profile(self.driver.code)
+        self.assertEqual(response.status_code, 404)
+
+    def test_only_own_trips_are_listed(self):
+        mine = self.make_trip(self.driver)
+        self.make_trip(self.other)
+        response = self.profile(self.driver.code)
+        codes = [trip['code'] for trip in response.json()['trips']]
+        self.assertEqual(codes, [mine.code])
+
+    def test_trips_are_sorted_by_time(self):
+        now = timezone.now()
+        later = self.make_trip(self.driver, planned_start=now + timedelta(hours=2))
+        sooner = self.make_trip(self.driver, planned_start=now + timedelta(hours=1))
+        response = self.profile(self.driver.code)
+        codes = [trip['code'] for trip in response.json()['trips']]
+        self.assertEqual(codes, [sooner.code, later.code])
+
+    def test_old_finished_trip_is_hidden(self):
+        now = timezone.now()
+        self.make_trip(
+            self.driver,
+            status='finished',
+            finished_at=now,
+            planned_start=now - timedelta(days=2),
+        )
+        response = self.profile(self.driver.code)
+        self.assertEqual(response.json()['trips'], [])
+
+    def test_trip_beyond_one_week_is_hidden(self):
+        now = timezone.now()
+        self.make_trip(self.driver, planned_start=now + timedelta(days=10))
+        response = self.profile(self.driver.code)
+        self.assertEqual(response.json()['trips'], [])
+

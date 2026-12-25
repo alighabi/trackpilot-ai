@@ -354,3 +354,90 @@ body {
   font-weight: 600;
   text-decoration: none;
 }
+
+.trip-time {
+  margin-right: 8px;
+  color: #555;
+  font-weight: 600;
+}
+
+.leg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-leg {
+  background: white;
+  color: #2563eb;
+  border: 2px solid #2563eb;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 12px;
+  margin-right: 8px;
+}
+
+.trip-day {
+  margin: 20px 0 4px;
+  color: #0c447c;
+}
+
+.trip-driver-title {
+  margin: 12px 0 4px;
+  color: #333;
+  font-size: 15px;
+}
+
+.trip-table-wrap {
+  overflow-x: auto;
+}
+
+.trip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed;
+}
+
+.trip-table th,
+.trip-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid #d6e4f5;
+}
+
+.trip-table th {
+  color: #0c447c;
+  font-size: 13px;
+}
+
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-actions .route-button {
+  margin-left: 0;
+}
+
+.trip-day::first-letter {
+  text-transform: uppercase;
+}
+
+.trip-table th:nth-child(1) {
+  width: 15%;
+}
+
+.trip-table th:nth-child(2) {
+  width: 35%;
+}
+
+.trip-table th:nth-child(3) {
+  width: 20%;
+}
+
+.trip-table th:nth-child(4) {
+  width: 30%;
+}

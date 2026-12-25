@@ -3,6 +3,11 @@ import StatusBadge from './StatusBadge'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
 
+function dayKey(trip) {
+  if (!trip.planned_start) return ''
+  return new Date(trip.planned_start).toLocaleDateString('sv-SE')
+}
+
 function getPosition() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
@@ -19,40 +24,42 @@ function getPosition() {
 
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
+  const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
-  const [trip, setTrip] = useState(null)
 
-  async function findTrip() {
-    const response = await fetch(API_URL + '/api/driver/' + code + '/')
+  async function loadProfile() {
+    const response = await fetch(API_URL + '/api/driver-profile/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
     if (response.ok) {
-      setTrip(await response.json())
+      setProfile(await response.json())
       setError('')
     } else {
-      setTrip(null)
-      setError(t.notFound)
+      setProfile(null)
+      setError(response.status === 429 ? t.tooMany : t.codeInvalid)
     }
   }
 
-  async function sendAction(action, body) {
+  async function sendAction(tripCode, action, body) {
     const response = await fetch(
-      API_URL + '/api/driver/' + code + '/' + action + '/',
+      API_URL + '/api/driver/' + tripCode + '/' + action + '/',
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body || {}),
       },
     )
-
-    const data = await response.json()
     if (response.ok) {
-      setTrip(data)
-      setError('')
+      await loadProfile()
     } else {
+      const data = await response.json()
       setError(data.error || t.tooMany)
     }
   }
 
-  async function startTrip() {
+  async function startTrip(trip) {
     let position
     try {
       position = await getPosition()
@@ -60,82 +67,139 @@ function DriverPage({ t }) {
       setError(t.gpsRequired)
       return
     }
-    sendAction('start', position)
+    sendAction(trip.code, 'start', position)
+  }
+
+  function leave() {
+    setProfile(null)
+    setCode('')
+    setError('')
+  }
+
+  const days = {}
+  if (profile) {
+    for (const trip of profile.trips) {
+      const day = dayKey(trip)
+      days[day] = days[day] || []
+      days[day].push(trip)
+    }
   }
 
   return (
     <div>
       <header className="page-header">
         <TopLeft t={t} />
+        {profile && <button onClick={leave}>{t.logout}</button>}
       </header>
 
-      <div className="card">
-        <h2>{t.driver}</h2>
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder={t.placeholder}
-        />
-        <button onClick={findTrip}>{t.find}</button>
-        {trip && (
-          <div>
-            <h2>
-              {trip.origin} → {trip.destination}
-            </h2>
-            <p>
-              {t.status}:{' '}
-              <StatusBadge status={trip.status} label={t[trip.status]} />
-            </p>
-            {trip.status === 'assigned' && (
-              <button onClick={startTrip}>{t.start}</button>
-            )}
-            {trip.status === 'started' && (
-              <button onClick={() => sendAction('arrive')}>{t.arrive}</button>
-            )}
-            {trip.status === 'arrived' && (
-              <button onClick={() => sendAction('finish')}>{t.finish}</button>
-            )}
-            {trip.status === 'started' && (
-              <a
-                className="route-button"
-                href={
-                  'https://www.google.com/maps/dir/?api=1&destination=' +
-                  encodeURIComponent(trip.destination) +
-                  '&travelmode=driving'
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t.openRoute}
-              </a>
-            )}
-            {trip.started_at && (
-              <p>
-                {t.started}:{' '}
-                {new Date(trip.started_at).toLocaleString(t.locale)}
-              </p>
-            )}
-            {trip.arrived_at && (
-              <p>
-                {t.arrived}:{' '}
-                {new Date(trip.arrived_at).toLocaleString(t.locale)}
-              </p>
-            )}
-            {trip.finished_at && (
-              <p>
-                {t.finished}:{' '}
-                {new Date(trip.finished_at).toLocaleString(t.locale)}
-              </p>
-            )}
-            {trip.duration && (
-              <p>
-                {t.duration}: {trip.duration.split('.')[0]}
-              </p>
-            )}
-          </div>
-        )}
-        {error && <p className="error">{error}</p>}
-      </div>
+      {!profile && (
+        <div className="card">
+          <h2>{t.driver}</h2>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder={t.personalCode}
+            autoComplete="off"
+          />
+          <button onClick={loadProfile}>{t.enter}</button>
+          {error && <p className="error">{error}</p>}
+        </div>
+      )}
+
+      {profile && (
+        <div className="card">
+          <h2>{profile.name}</h2>
+          {profile.trips.length === 0 && <p>—</p>}
+          {Object.keys(days).map((day) => (
+            <section key={day}>
+              <h3 className="trip-day">
+                {day
+                  ? new Date(day + 'T00:00').toLocaleDateString(t.locale, {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                    })
+                  : t.noTime}
+              </h3>
+              <div className="trip-table-wrap">
+                <table className="trip-table">
+                  <thead>
+                    <tr>
+                      <th>{t.time}</th>
+                      <th>{t.route}</th>
+                      <th>{t.status}</th>
+                      <th>{t.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {days[day].map((trip) => (
+                      <tr key={trip.id}>
+                        <td>
+                          {trip.planned_start
+                            ? new Date(trip.planned_start).toLocaleTimeString(
+                                t.locale,
+                                { hour: '2-digit', minute: '2-digit' },
+                              )
+                            : '—'}
+                        </td>
+                        <td>
+                          {trip.origin} → {trip.destination}
+                        </td>
+                        <td>
+                          <StatusBadge
+                            status={trip.status}
+                            label={t[trip.status]}
+                          />
+                        </td>
+                        <td>
+                          <div className="trip-actions">
+                            {trip.status === 'assigned' && (
+                              <button onClick={() => startTrip(trip)}>
+                                {t.start}
+                              </button>
+                            )}
+                            {trip.status === 'started' && (
+                              <>
+                                <a
+                                  className="route-button"
+                                  href={
+                                    'https://www.google.com/maps/dir/?api=1&destination=' +
+                                    encodeURIComponent(trip.destination) +
+                                    '&travelmode=driving'
+                                  }
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {t.openRoute}
+                                </a>
+                                <button
+                                  onClick={() =>
+                                    sendAction(trip.code, 'arrive')
+                                  }
+                                >
+                                  {t.arrive}
+                                </button>
+                              </>
+                            )}
+                            {trip.status === 'arrived' && (
+                              <button
+                                onClick={() => sendAction(trip.code, 'finish')}
+                              >
+                                {t.finish}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
+          {error && <p className="error">{error}</p>}
+        </div>
+      )}
     </div>
   )
 }
