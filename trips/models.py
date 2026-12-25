@@ -27,6 +27,8 @@ class Trip(models.Model):
     started_at=models.DateTimeField(null=True,blank=True)
     arrived_at=models.DateTimeField(null=True,blank=True)
     finished_at=models.DateTimeField(null=True,blank=True)
+
+
     def __str__(self):
         return f"{self.code}: {self.origin} ->{self.destination}"
     @property
@@ -47,6 +49,15 @@ class Trip(models.Model):
         if self.finished_at is None:
             return False
         return timezone.now() - self.finished_at > timedelta(hours=24)
+
+    driver = models.ForeignKey(
+        'Driver',
+        on_delete=models.SET_NULL,
+        related_name='trips',
+        null=True,
+        blank=True,
+    )
+    planned_start = models.DateTimeField(null=True, blank=True)
 
 class CompanyProfile(models.Model):
     user = models.OneToOneField(
