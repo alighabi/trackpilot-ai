@@ -411,3 +411,13 @@ body {
   color: #0c447c;
   font-size: 13px;
 }
+
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-actions .route-button {
+  margin-left: 0;
+}

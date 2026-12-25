@@ -8,12 +8,26 @@ function dayKey(trip) {
   return new Date(trip.planned_start).toLocaleDateString('sv-SE')
 }
 
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('no-gps'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      reject,
+      { enableHighAccuracy: true, timeout: 15000 },
+    )
+  })
+}
+
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
 
-  async function enter() {
+  async function loadProfile() {
     const response = await fetch(API_URL + '/api/driver-profile/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -26,6 +40,34 @@ function DriverPage({ t }) {
       setProfile(null)
       setError(response.status === 429 ? t.tooMany : t.codeInvalid)
     }
+  }
+
+  async function sendAction(tripCode, action, body) {
+    const response = await fetch(
+      API_URL + '/api/driver/' + tripCode + '/' + action + '/',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      },
+    )
+    if (response.ok) {
+      await loadProfile()
+    } else {
+      const data = await response.json()
+      setError(data.error || t.tooMany)
+    }
+  }
+
+  async function startTrip(trip) {
+    let position
+    try {
+      position = await getPosition()
+    } catch {
+      setError(t.gpsRequired)
+      return
+    }
+    sendAction(trip.code, 'start', position)
   }
 
   function leave() {
@@ -59,7 +101,7 @@ function DriverPage({ t }) {
             placeholder={t.personalCode}
             autoComplete="off"
           />
-          <button onClick={enter}>{t.enter}</button>
+          <button onClick={loadProfile}>{t.enter}</button>
           {error && <p className="error">{error}</p>}
         </div>
       )}
@@ -86,6 +128,7 @@ function DriverPage({ t }) {
                       <th>{t.time}</th>
                       <th>{t.route}</th>
                       <th>{t.status}</th>
+                      <th>{t.actions}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -108,6 +151,45 @@ function DriverPage({ t }) {
                             label={t[trip.status]}
                           />
                         </td>
+                        <td>
+                          <div className="trip-actions">
+                            {trip.status === 'assigned' && (
+                              <button onClick={() => startTrip(trip)}>
+                                {t.start}
+                              </button>
+                            )}
+                            {trip.status === 'started' && (
+                              <>
+                                <a
+                                  className="route-button"
+                                  href={
+                                    'https://www.google.com/maps/dir/?api=1&destination=' +
+                                    encodeURIComponent(trip.destination) +
+                                    '&travelmode=driving'
+                                  }
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {t.openRoute}
+                                </a>
+                                <button
+                                  onClick={() =>
+                                    sendAction(trip.code, 'arrive')
+                                  }
+                                >
+                                  {t.arrive}
+                                </button>
+                              </>
+                            )}
+                            {trip.status === 'arrived' && (
+                              <button
+                                onClick={() => sendAction(trip.code, 'finish')}
+                              >
+                                {t.finish}
+                              </button>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -115,6 +197,7 @@ function DriverPage({ t }) {
               </div>
             </section>
           ))}
+          {error && <p className="error">{error}</p>}
         </div>
       )}
     </div>
