@@ -18,6 +18,8 @@ export const translations = {
     driverOnTrip: 'In viaggio',
     driverArrived: 'Arrivato',
     driverDone: 'Ha finito',
+    gpsRequired:
+      'Attiva il GPS e consenti la posizione per iniziare il viaggio.',
     locale: 'it-IT',
     placeholder: 'Inserisci il codice del viaggio',
     find: 'Cerca viaggio',
@@ -75,6 +77,7 @@ export const translations = {
     driverOnTrip: 'On the road',
     driverArrived: 'Arrived',
     driverDone: 'Finished',
+    gpsRequired: 'Turn on GPS and allow location access to start the trip.',
     locale: 'en-GB',
     placeholder: 'Enter trip code',
     find: 'Find trip',

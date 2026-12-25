@@ -3,6 +3,20 @@ import StatusBadge from './StatusBadge'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
 
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('no-gps'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      reject,
+      { enableHighAccuracy: true, timeout: 15000 },
+    )
+  })
+}
+
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
@@ -19,10 +33,14 @@ function DriverPage({ t }) {
     }
   }
 
-  async function sendAction(action) {
+  async function sendAction(action, body) {
     const response = await fetch(
       API_URL + '/api/driver/' + code + '/' + action + '/',
-      { method: 'POST' },
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      },
     )
 
     const data = await response.json()
@@ -32,6 +50,17 @@ function DriverPage({ t }) {
     } else {
       setError(data.error || t.tooMany)
     }
+  }
+
+  async function startTrip() {
+    let position
+    try {
+      position = await getPosition()
+    } catch {
+      setError(t.gpsRequired)
+      return
+    }
+    sendAction('start', position)
   }
 
   return (
@@ -58,7 +87,7 @@ function DriverPage({ t }) {
               <StatusBadge status={trip.status} label={t[trip.status]} />
             </p>
             {trip.status === 'assigned' && (
-              <button onClick={() => sendAction('start')}>{t.start}</button>
+              <button onClick={startTrip}>{t.start}</button>
             )}
             {trip.status === 'started' && (
               <button onClick={() => sendAction('arrive')}>{t.arrive}</button>
