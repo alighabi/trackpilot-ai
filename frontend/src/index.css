@@ -377,3 +377,37 @@ body {
   padding: 4px 12px;
   margin-right: 8px;
 }
+
+.trip-day {
+  margin: 20px 0 4px;
+  color: #0c447c;
+  text-transform: capitalize;
+}
+
+.trip-driver-title {
+  margin: 12px 0 4px;
+  color: #333;
+  font-size: 15px;
+}
+
+.trip-table-wrap {
+  overflow-x: auto;
+}
+
+.trip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.trip-table th,
+.trip-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid #d6e4f5;
+}
+
+.trip-table th {
+  color: #0c447c;
+  font-size: 13px;
+}
