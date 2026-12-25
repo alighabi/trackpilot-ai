@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import CreateTrip from './CreateTrip'
 import TripList from './TripList'
+import DriversPanel from './DriversPanel'
 import Login from './Login'
 import { API_URL, authFetch } from './api'
 import TopLeft from './TopLeft'
@@ -77,6 +78,7 @@ function CompanyPage({ t }) {
       {token ? (
         <>
           <CreateTrip onCreated={loadTrips} t={t} />
+          <DriversPanel t={t} />
           <TripList trips={trips} t={t} />
         </>
       ) : (

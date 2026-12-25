@@ -295,3 +295,23 @@ body {
   color: #0c447c;
   border: 2px solid #185fa5;
 }
+
+.driver-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.driver-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #85b7eb;
+}
+
+.driver-list strong {
+  color: #0c447c;
+  letter-spacing: 1px;
+}
