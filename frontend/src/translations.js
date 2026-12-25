@@ -4,6 +4,8 @@ export const translations = {
     homeDriver: 'Autista',
     homeCompany: 'Azienda',
     back: 'Indietro',
+    footerText:
+      'Track Pilot AI: un modo semplice per organizzare i viaggi e seguire lo stato degli autisti.',
     showPassword: 'Mostra password',
     hidePassword: 'Nascondi password',
     locale: 'it-IT',
@@ -49,6 +51,8 @@ export const translations = {
     homeDriver: 'Driver',
     homeCompany: 'Company',
     back: 'Back',
+    footerText:
+      'Track Pilot AI: a simple way to organize trips and follow driver status.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     locale: 'en-GB',
