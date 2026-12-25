@@ -5,6 +5,7 @@ function CreateTrip({ drivers, onCreated, t }) {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [driverId, setDriverId] = useState('')
+  const [plannedStart, setPlannedStart] = useState('')
   const [createdCode, setCreatedCode] = useState('')
   const [error, setError] = useState('')
 
@@ -16,6 +17,9 @@ function CreateTrip({ drivers, onCreated, t }) {
         origin,
         destination,
         driver: driverId || null,
+        planned_start: plannedStart
+          ? new Date(plannedStart).toISOString()
+          : null,
       }),
     })
     const data = await response.json()
@@ -24,6 +28,7 @@ function CreateTrip({ drivers, onCreated, t }) {
       setOrigin('')
       setDestination('')
       setDriverId('')
+      setPlannedStart('')
       setError('')
       onCreated()
     } else {
@@ -43,6 +48,13 @@ function CreateTrip({ drivers, onCreated, t }) {
         value={destination}
         onChange={(e) => setDestination(e.target.value)}
         placeholder={t.destination}
+      />
+      <input
+        type="datetime-local"
+        value={plannedStart}
+        onChange={(e) => setPlannedStart(e.target.value)}
+        aria-label={t.plannedStart}
+        title={t.plannedStart}
       />
       <select value={driverId} onChange={(e) => setDriverId(e.target.value)}>
         <option value="">{t.noDriver}</option>

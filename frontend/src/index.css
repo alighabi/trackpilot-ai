@@ -354,3 +354,9 @@ body {
   font-weight: 600;
   text-decoration: none;
 }
+
+.trip-time {
+  margin-right: 8px;
+  color: #555;
+  font-weight: 600;
+}

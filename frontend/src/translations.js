@@ -21,6 +21,7 @@ export const translations = {
     gpsRequired:
       'Attiva il GPS e consenti la posizione per iniziare il viaggio.',
     openRoute: 'Apri percorso',
+    plannedStart: 'Partenza prevista',
     locale: 'it-IT',
     placeholder: 'Inserisci il codice del viaggio',
     find: 'Cerca viaggio',
@@ -80,6 +81,7 @@ export const translations = {
     driverDone: 'Finished',
     gpsRequired: 'Turn on GPS and allow location access to start the trip.',
     openRoute: 'Open route',
+    plannedStart: 'Planned start',
     locale: 'en-GB',
     placeholder: 'Enter trip code',
     find: 'Find trip',

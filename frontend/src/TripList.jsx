@@ -7,6 +7,14 @@ function TripList({ trips, t }) {
       <ul>
         {trips.map((trip) => (
           <li key={trip.id}>
+            {trip.planned_start && (
+              <span className="trip-time">
+                {new Date(trip.planned_start).toLocaleString(t.locale, {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })}
+              </span>
+            )}
             {trip.code}: {trip.origin} → {trip.destination}{' '}
             <StatusBadge status={trip.status} label={t[trip.status]} />
             {trip.driver_name && (
