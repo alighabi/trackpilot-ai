@@ -3,7 +3,7 @@ from django.core.cache import cache
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
-from .models import Trip, CompanyProfile
+from .models import Trip, CompanyProfile, Driver
 # Create your tests here.
 
 
@@ -223,4 +223,37 @@ class MeApiTests(TestCase):
     def test_me_company_name_is_empty_without_profile(self):
         response = self.client.get('/api/me/', **self.headers())
         self.assertEqual(response.json()['company_name'], '')
+
+class DriverModelTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username='acme', password='pass12345pass'
+        )
+
+    def make(self, first, last):
+        return Driver.objects.create(
+            owner=self.owner, first_name=first, last_name=last
+        )
+
+    def test_code_has_10_characters(self):
+        self.assertEqual(len(self.make('Mohamed Ali', 'Ghabi').code), 10)
+
+    def test_code_starts_with_initials(self):
+        self.assertTrue(self.make('Mohamed Ali', 'Ghabi').code.startswith('MAG'))
+
+    def test_code_ignores_accents(self):
+        self.assertTrue(self.make('José', 'Núñez').code.startswith('JNO'))
+
+    def test_short_name_is_padded(self):
+        self.assertTrue(self.make('Al', 'Xu').code.startswith('AXL'))
+
+    def test_random_part_has_no_confusing_characters(self):
+        for _ in range(30):
+            code = self.make('Ali', 'Rossi').code
+            for char in '01OIL':
+                self.assertNotIn(char, code[3:])
+
+    def test_codes_are_unique(self):
+        codes = {self.make('Ali', 'Rossi').code for _ in range(20)}
+        self.assertEqual(len(codes), 20)
 

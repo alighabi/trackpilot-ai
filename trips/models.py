@@ -3,6 +3,7 @@ from django.db import models
 from django.conf import settings
 from datetime import timedelta
 from django.utils import timezone
+import unicodedata
 
 # Create your models here.
 class Trip(models.Model):
@@ -58,3 +59,41 @@ class CompanyProfile(models.Model):
 
     def __str__(self):
         return self.name
+
+
+def driver_code_prefix(first_name, last_name):
+    text = unicodedata.normalize('NFKD', f'{first_name} {last_name}')
+    text = text.encode('ascii', 'ignore').decode().upper()
+    words = [''.join(c for c in w if c.isalpha()) for w in text.split()]
+    words = [w for w in words if w]
+    prefix = ''.join(w[0] for w in words)
+    if words:
+        prefix += words[0][1:]
+    return (prefix + 'XXX')[:3]
+
+
+class Driver(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='drivers',
+    )
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    code = models.CharField(max_length=10, unique=True, blank=True)
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f'{self.first_name} {self.last_name}'
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+            prefix = driver_code_prefix(self.first_name, self.last_name)
+            while True:
+                suffix = ''.join(secrets.choice(chars) for _ in range(7))
+                new_code = prefix + suffix
+                if not Driver.objects.filter(code=new_code).exists():
+                    self.code = new_code
+                    break
+        super().save(*args, **kwargs)
