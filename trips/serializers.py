@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip
+from .models import Trip, Driver
 
 
 class TripSerializer(serializers.ModelSerializer):
@@ -28,5 +28,11 @@ class TripSerializer(serializers.ModelSerializer):
             'arrived_at',
             'finished_at',
         ]
+
+class DriverSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Driver
+        fields = ['id', 'first_name', 'last_name', 'code', 'active']
+        read_only_fields = ['code']
         
         

@@ -295,3 +295,48 @@ class TripDriverTests(TestCase):
         )
         self.assertEqual(response.json()['driver_name'], '')
 
+class CompanyDriversTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.bob_driver = Driver.objects.create(owner=self.bob, first_name='Bruno', last_name='Verdi')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_create_driver_gets_code_and_owner(self):
+        response = self.client.post(
+            '/api/drivers/',
+            {'first_name': 'Anna', 'last_name': 'Rossi'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()['code']), 10)
+        self.assertEqual(Driver.objects.get(first_name='Anna').owner, self.alice)
+
+    def test_company_sees_only_own_drivers(self):
+        response = self.client.get('/api/drivers/', **self.auth('alice'))
+        self.assertEqual(response.json(), [])
+
+    def test_cannot_edit_other_company_driver(self):
+        response = self.client.patch(
+            f'/api/drivers/{self.bob_driver.id}/',
+            {'active': False},
+            content_type='application/json',
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_delete_driver(self):
+        response = self.client.delete(
+            f'/api/drivers/{self.bob_driver.id}/',
+            **self.auth('bob'),
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_anonymous_cannot_list_drivers(self):
+        response = self.client.get('/api/drivers/')
+        self.assertEqual(response.status_code, 401)
+

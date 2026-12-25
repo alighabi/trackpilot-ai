@@ -14,9 +14,8 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-
-from .models import Trip
-from .serializers import TripSerializer
+from .models import Trip, Driver
+from .serializers import TripSerializer, DriverSerializer
 
 
 def get_driver_trip(code):
@@ -116,5 +115,15 @@ def me_view(request):
             'logo_text': profile.logo_text if profile else '',
         }
     )
+
+class DriverViewSet(viewsets.ModelViewSet):
+    serializer_class = DriverSerializer
+    http_method_names = ['get', 'post', 'patch', 'head', 'options']
+
+    def get_queryset(self):
+        return Driver.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
     
 

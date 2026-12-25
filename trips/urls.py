@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     TripViewSet,
+    DriverViewSet,
     DriverTripView,
     start_trip,
     arrive_trip,
@@ -14,6 +15,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register('trips', TripViewSet)
+router.register('drivers', DriverViewSet, basename='driver')
 
 urlpatterns = router.urls + [
     path('driver/<str:code>/', DriverTripView.as_view()),
