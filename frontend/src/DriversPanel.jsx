@@ -1,26 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { API_URL, authFetch } from './api'
 
 function formatCode(code) {
   return code.slice(0, 3) + '-' + code.slice(3)
 }
 
-function DriversPanel({ t }) {
-  const [drivers, setDrivers] = useState([])
+function DriversPanel({ drivers, onCreated, t }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [error, setError] = useState('')
-
-  async function loadDrivers() {
-    const response = await authFetch(API_URL + '/api/drivers/')
-    if (response.ok) {
-      setDrivers(await response.json())
-    }
-  }
-
-  useEffect(() => {
-    loadDrivers()
-  }, [])
 
   async function createDriver() {
     const response = await authFetch(API_URL + '/api/drivers/', {
@@ -32,7 +20,7 @@ function DriversPanel({ t }) {
       setFirstName('')
       setLastName('')
       setError('')
-      loadDrivers()
+      onCreated()
     } else {
       setError('createFailed')
     }

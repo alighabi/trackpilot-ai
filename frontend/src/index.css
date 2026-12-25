@@ -315,3 +315,19 @@ body {
   color: #0c447c;
   letter-spacing: 1px;
 }
+
+.trip-driver {
+  margin-left: 8px;
+  color: #0c447c;
+  font-weight: 600;
+}
+
+.card select {
+  padding: 8px;
+  font-size: 13px;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+  background: white;
+  color: #333;
+  margin-right: 8px;
+}

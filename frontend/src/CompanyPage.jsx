@@ -8,6 +8,7 @@ import TopLeft from './TopLeft'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
+  const [drivers, setDrivers] = useState([])
   const [token, setToken] = useState(localStorage.getItem('access') || '')
   const [companyName, setCompanyName] = useState('')
   const [logoText, setLogoText] = useState('')
@@ -45,6 +46,13 @@ function CompanyPage({ t }) {
     }
   }
 
+  async function loadDrivers() {
+    const response = await authFetch(API_URL + '/api/drivers/')
+    if (response.ok) {
+      setDrivers(await response.json())
+    }
+  }
+
   async function logout() {
     try {
       await fetch(API_URL + '/api/logout/', {
@@ -61,6 +69,7 @@ function CompanyPage({ t }) {
     if (token) {
       loadTrips()
       loadMe()
+      loadDrivers()
     }
   }, [token])
 
@@ -77,8 +86,8 @@ function CompanyPage({ t }) {
 
       {token ? (
         <>
-          <CreateTrip onCreated={loadTrips} t={t} />
-          <DriversPanel t={t} />
+          <CreateTrip drivers={drivers} onCreated={loadTrips} t={t} />
+          <DriversPanel drivers={drivers} onCreated={loadDrivers} t={t} />
           <TripList trips={trips} t={t} />
         </>
       ) : (
