@@ -381,7 +381,6 @@ body {
 .trip-day {
   margin: 20px 0 4px;
   color: #0c447c;
-  text-transform: capitalize;
 }
 
 .trip-driver-title {
@@ -398,6 +397,7 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  table-layout: fixed;
 }
 
 .trip-table th,
@@ -420,4 +420,24 @@ body {
 
 .trip-actions .route-button {
   margin-left: 0;
+}
+
+.trip-day::first-letter {
+  text-transform: uppercase;
+}
+
+.trip-table th:nth-child(1) {
+  width: 15%;
+}
+
+.trip-table th:nth-child(2) {
+  width: 35%;
+}
+
+.trip-table th:nth-child(3) {
+  width: 20%;
+}
+
+.trip-table th:nth-child(4) {
+  width: 30%;
 }
