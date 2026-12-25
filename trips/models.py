@@ -58,6 +58,8 @@ class Trip(models.Model):
         blank=True,
     )
     planned_start = models.DateTimeField(null=True, blank=True)
+    start_lat = models.FloatField(null=True, blank=True)
+    start_lng = models.FloatField(null=True, blank=True)
 
 class CompanyProfile(models.Model):
     user = models.OneToOneField(

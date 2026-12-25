@@ -54,11 +54,19 @@ def start_trip(request, code):
     trip = get_driver_trip(code)
     if trip.status != 'assigned':
         return Response({'error': 'Trip already started'}, status=400)
+    try:
+        lat = float(request.data.get('lat'))
+        lng = float(request.data.get('lng'))
+    except (TypeError, ValueError):
+        return Response({'error': 'GPS position required'}, status=400)
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return Response({'error': 'GPS position required'}, status=400)
     trip.status = 'started'
     trip.started_at = timezone.now()
+    trip.start_lat = lat
+    trip.start_lng = lng
     trip.save()
     return Response(TripSerializer(trip).data)
-
 
 @api_view(['POST'])
 @permission_classes([AllowAny])

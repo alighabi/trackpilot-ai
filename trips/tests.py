@@ -39,16 +39,35 @@ class DriverApiTests(TestCase):
         self.trip = Trip.objects.create(origin='Brescia', destination='Milano')
 
     def test_start_changes_status_and_sets_time(self):
-        response = self.client.post(f'/api/driver/{self.trip.code}/start/')
+        response = self.client.post(
+            f'/api/driver/{self.trip.code}/start/',
+            {'lat': 45.5416, 'lng': 10.2118},
+        )
         self.assertEqual(response.status_code, 200)
         self.trip.refresh_from_db()
         self.assertEqual(self.trip.status, 'started')
         self.assertIsNotNone(self.trip.started_at)
+        self.assertEqual(self.trip.start_lat, 45.5416)
+        self.assertEqual(self.trip.start_lng, 10.2118)
+
+    def test_cannot_start_without_gps_position(self):
+        response = self.client.post(f'/api/driver/{self.trip.code}/start/')
+        self.assertEqual(response.status_code, 400)
+        self.trip.refresh_from_db()
+        self.assertEqual(self.trip.status, 'assigned')
+
+    def test_cannot_start_with_invalid_position(self):
+        response = self.client.post(
+            f'/api/driver/{self.trip.code}/start/',
+            {'lat': 'abc', 'lng': 500},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.trip.refresh_from_db()
+        self.assertEqual(self.trip.status, 'assigned')
 
     def test_cannot_arrive_before_start(self):
         response = self.client.post(f'/api/driver/{self.trip.code}/arrive/')
         self.assertEqual(response.status_code, 400)
-
 
 class AuthApiTests(TestCase):
     def setUp(self):
