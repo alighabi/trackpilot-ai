@@ -3,9 +3,9 @@ from django.core.cache import cache
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
-
+from .models import Trip, CompanyProfile, Driver
 # Create your tests here.
-from .models import Trip
+
 
 
 class TripModelTests(TestCase):
@@ -39,16 +39,35 @@ class DriverApiTests(TestCase):
         self.trip = Trip.objects.create(origin='Brescia', destination='Milano')
 
     def test_start_changes_status_and_sets_time(self):
-        response = self.client.post(f'/api/driver/{self.trip.code}/start/')
+        response = self.client.post(
+            f'/api/driver/{self.trip.code}/start/',
+            {'lat': 45.5416, 'lng': 10.2118},
+        )
         self.assertEqual(response.status_code, 200)
         self.trip.refresh_from_db()
         self.assertEqual(self.trip.status, 'started')
         self.assertIsNotNone(self.trip.started_at)
+        self.assertEqual(self.trip.start_lat, 45.5416)
+        self.assertEqual(self.trip.start_lng, 10.2118)
+
+    def test_cannot_start_without_gps_position(self):
+        response = self.client.post(f'/api/driver/{self.trip.code}/start/')
+        self.assertEqual(response.status_code, 400)
+        self.trip.refresh_from_db()
+        self.assertEqual(self.trip.status, 'assigned')
+
+    def test_cannot_start_with_invalid_position(self):
+        response = self.client.post(
+            f'/api/driver/{self.trip.code}/start/',
+            {'lat': 'abc', 'lng': 500},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.trip.refresh_from_db()
+        self.assertEqual(self.trip.status, 'assigned')
 
     def test_cannot_arrive_before_start(self):
         response = self.client.post(f'/api/driver/{self.trip.code}/arrive/')
         self.assertEqual(response.status_code, 400)
-
 
 class AuthApiTests(TestCase):
     def setUp(self):
@@ -195,4 +214,148 @@ class CodeExpiryTests(TestCase):
         trip = self.make_finished_trip(25)
         response = self.client.get('/api/driver/' + trip.code + '/')
         self.assertEqual(response.status_code, 404)
+
+
+class MeApiTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username='acme', password='pass12345pass'
+        )
+
+    def headers(self):
+        response = self.client.post(
+            '/api/login/', {'username': 'acme', 'password': 'pass12345pass'}
+        )
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_me_requires_login(self):
+        response = self.client.get('/api/me/')
+        self.assertEqual(response.status_code, 401)
+
+    def test_me_returns_company_name(self):
+        CompanyProfile.objects.create(user=self.user, name='Ali Transport')
+        response = self.client.get('/api/me/', **self.headers())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['company_name'], 'Ali Transport')
+
+    def test_me_company_name_is_empty_without_profile(self):
+        response = self.client.get('/api/me/', **self.headers())
+        self.assertEqual(response.json()['company_name'], '')
+
+class DriverModelTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username='acme', password='pass12345pass'
+        )
+
+    def make(self, first, last):
+        return Driver.objects.create(
+            owner=self.owner, first_name=first, last_name=last
+        )
+
+    def test_code_has_10_characters(self):
+        self.assertEqual(len(self.make('Mohamed Ali', 'Ghabi').code), 10)
+
+    def test_code_starts_with_initials(self):
+        self.assertTrue(self.make('Mohamed Ali', 'Ghabi').code.startswith('MAG'))
+
+    def test_code_ignores_accents(self):
+        self.assertTrue(self.make('José', 'Núñez').code.startswith('JNO'))
+
+    def test_short_name_is_padded(self):
+        self.assertTrue(self.make('Al', 'Xu').code.startswith('AXL'))
+
+    def test_random_part_has_no_confusing_characters(self):
+        for _ in range(30):
+            code = self.make('Ali', 'Rossi').code
+            for char in '01OIL':
+                self.assertNotIn(char, code[3:])
+
+    def test_codes_are_unique(self):
+        codes = {self.make('Ali', 'Rossi').code for _ in range(20)}
+        self.assertEqual(len(codes), 20)
+
+class TripDriverTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.alice_driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.bob_driver = Driver.objects.create(owner=self.bob, first_name='Bruno', last_name='Verdi')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_can_assign_own_driver(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi', 'driver': self.alice_driver.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['driver_name'], 'Anna Rossi')
+
+    def test_cannot_assign_other_company_driver(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi', 'driver': self.bob_driver.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Trip.objects.count(), 0)
+
+    def test_trip_without_driver_has_empty_name(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.json()['driver_name'], '')
+
+class CompanyDriversTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.bob_driver = Driver.objects.create(owner=self.bob, first_name='Bruno', last_name='Verdi')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_create_driver_gets_code_and_owner(self):
+        response = self.client.post(
+            '/api/drivers/',
+            {'first_name': 'Anna', 'last_name': 'Rossi'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()['code']), 10)
+        self.assertEqual(Driver.objects.get(first_name='Anna').owner, self.alice)
+
+    def test_company_sees_only_own_drivers(self):
+        response = self.client.get('/api/drivers/', **self.auth('alice'))
+        self.assertEqual(response.json(), [])
+
+    def test_cannot_edit_other_company_driver(self):
+        response = self.client.patch(
+            f'/api/drivers/{self.bob_driver.id}/',
+            {'active': False},
+            content_type='application/json',
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_delete_driver(self):
+        response = self.client.delete(
+            f'/api/drivers/{self.bob_driver.id}/',
+            **self.auth('bob'),
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_anonymous_cannot_list_drivers(self):
+        response = self.client.get('/api/drivers/')
+        self.assertEqual(response.status_code, 401)
 

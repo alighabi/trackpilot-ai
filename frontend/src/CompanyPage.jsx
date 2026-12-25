@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react'
 import CreateTrip from './CreateTrip'
 import TripList from './TripList'
+import DriversPanel from './DriversPanel'
 import Login from './Login'
 import { API_URL, authFetch } from './api'
+import TopLeft from './TopLeft'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
+  const [drivers, setDrivers] = useState([])
   const [token, setToken] = useState(localStorage.getItem('access') || '')
+  const [companyName, setCompanyName] = useState('')
+  const [logoText, setLogoText] = useState('')
 
   function handleLogin(access, refresh) {
     localStorage.setItem('access', access)
@@ -19,6 +24,8 @@ function CompanyPage({ t }) {
     localStorage.removeItem('refresh')
     setToken('')
     setTrips([])
+    setCompanyName('')
+    setLogoText('')
   }
 
   async function loadTrips() {
@@ -27,6 +34,22 @@ function CompanyPage({ t }) {
       setTrips(await response.json())
     } else {
       clearSession()
+    }
+  }
+
+  async function loadMe() {
+    const response = await authFetch(API_URL + '/api/me/')
+    if (response.ok) {
+      const data = await response.json()
+      setCompanyName(data.company_name)
+      setLogoText(data.logo_text)
+    }
+  }
+
+  async function loadDrivers() {
+    const response = await authFetch(API_URL + '/api/drivers/')
+    if (response.ok) {
+      setDrivers(await response.json())
     }
   }
 
@@ -45,20 +68,33 @@ function CompanyPage({ t }) {
   useEffect(() => {
     if (token) {
       loadTrips()
+      loadMe()
+      loadDrivers()
+      const timer = setInterval(loadTrips, 30000)
+      return () => clearInterval(timer)
     }
   }, [token])
 
   return (
     <div>
       <header className="page-header">
-        <span className="logo-box">Track Pilot AI</span>
-        <span className="company-name"></span>
+        <TopLeft t={t} />
+        <div className="company-brand">
+          {logoText && <span className="company-logo">{logoText}</span>}
+          <span className="company-name">{companyName}</span>
+        </div>
         {token && <button onClick={logout}>{t.logout}</button>}
       </header>
 
       {token ? (
         <>
-          <CreateTrip onCreated={loadTrips} t={t} />
+          <CreateTrip drivers={drivers} onCreated={loadTrips} t={t} />
+          <DriversPanel
+            drivers={drivers}
+            trips={trips}
+            onCreated={loadDrivers}
+            t={t}
+          />
           <TripList trips={trips} t={t} />
         </>
       ) : (

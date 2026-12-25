@@ -2,7 +2,7 @@ function Footer({ t }) {
   return (
     <footer className="footer">
       <p>
-        {t.builtBy} ·{' '}
+        {t.footerText}{' '}
         <a
           href="https://github.com/alighabi/trackpilot-ai"
           target="_blank"
@@ -11,7 +11,6 @@ function Footer({ t }) {
           {t.sourceCode}
         </a>
       </p>
-      <p>{t.demoNote}</p>
     </footer>
   )
 }

@@ -14,9 +14,8 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-
-from .models import Trip
-from .serializers import TripSerializer
+from .models import Trip, Driver
+from .serializers import TripSerializer, DriverSerializer
 
 
 def get_driver_trip(code):
@@ -55,11 +54,19 @@ def start_trip(request, code):
     trip = get_driver_trip(code)
     if trip.status != 'assigned':
         return Response({'error': 'Trip already started'}, status=400)
+    try:
+        lat = float(request.data.get('lat'))
+        lng = float(request.data.get('lng'))
+    except (TypeError, ValueError):
+        return Response({'error': 'GPS position required'}, status=400)
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return Response({'error': 'GPS position required'}, status=400)
     trip.status = 'started'
     trip.started_at = timezone.now()
+    trip.start_lat = lat
+    trip.start_lng = lng
     trip.save()
     return Response(TripSerializer(trip).data)
-
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -104,5 +111,27 @@ def logout_view(request):
 class LoginView(TokenObtainPairView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'login'
+
+    
+@api_view(['GET'])
+def me_view(request):
+    profile = getattr(request.user, 'company_profile', None)
+    return Response(
+        {
+            'username': request.user.username,
+            'company_name': profile.name if profile else '',
+            'logo_text': profile.logo_text if profile else '',
+        }
+    )
+
+class DriverViewSet(viewsets.ModelViewSet):
+    serializer_class = DriverSerializer
+    http_method_names = ['get', 'post', 'patch', 'head', 'options']
+
+    def get_queryset(self):
+        return Driver.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
     
 

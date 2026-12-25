@@ -9,6 +9,9 @@ function TripList({ trips, t }) {
           <li key={trip.id}>
             {trip.code}: {trip.origin} → {trip.destination}{' '}
             <StatusBadge status={trip.status} label={t[trip.status]} />
+            {trip.driver_name && (
+              <span className="trip-driver">{trip.driver_name}</span>
+            )}
           </li>
         ))}
       </ul>

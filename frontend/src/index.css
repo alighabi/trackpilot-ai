@@ -203,20 +203,41 @@ body {
 }
 
 .page-header .logo-box {
-  position: absolute;
-  top: 20px;
-  left: 20px;
+  text-decoration: none;
 }
 
 .page-header button {
   grid-column: 1;
+  grid-row: 1;
   justify-self: start;
 }
 
-.company-name {
+.company-brand {
   grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.company-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #ba7517;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.company-name {
   color: #0c447c;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
@@ -228,4 +249,108 @@ body {
 .home-logo .logo-box {
   padding: 10px 28px;
   font-size: 34px;
+}
+
+.password-field {
+  position: relative;
+  display: inline-block;
+}
+
+.password-field input {
+  padding-right: 40px;
+}
+
+.eye-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #0c447c;
+  cursor: pointer;
+}
+
+.top-left {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0c447c;
+  border: 2px solid #185fa5;
+}
+
+.driver-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.driver-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #85b7eb;
+}
+
+.driver-list strong {
+  color: #0c447c;
+  letter-spacing: 1px;
+}
+
+.trip-driver {
+  margin-left: 8px;
+  color: #0c447c;
+  font-weight: 600;
+}
+
+.card select {
+  padding: 8px;
+  font-size: 13px;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+  background: white;
+  color: #333;
+  margin-right: 8px;
+}
+
+.driver-status {
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e6f1fb;
+  color: #0c447c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.route-button {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
 }

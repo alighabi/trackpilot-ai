@@ -1,6 +1,21 @@
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
 import { API_URL } from './api'
+import TopLeft from './TopLeft'
+
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('no-gps'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      reject,
+      { enableHighAccuracy: true, timeout: 15000 },
+    )
+  })
+}
 
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
@@ -18,10 +33,14 @@ function DriverPage({ t }) {
     }
   }
 
-  async function sendAction(action) {
+  async function sendAction(action, body) {
     const response = await fetch(
       API_URL + '/api/driver/' + code + '/' + action + '/',
-      { method: 'POST' },
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      },
     )
 
     const data = await response.json()
@@ -33,10 +52,21 @@ function DriverPage({ t }) {
     }
   }
 
+  async function startTrip() {
+    let position
+    try {
+      position = await getPosition()
+    } catch {
+      setError(t.gpsRequired)
+      return
+    }
+    sendAction('start', position)
+  }
+
   return (
     <div>
       <header className="page-header">
-        <span className="logo-box">Track Pilot AI</span>
+        <TopLeft t={t} />
       </header>
 
       <div className="card">
@@ -57,13 +87,27 @@ function DriverPage({ t }) {
               <StatusBadge status={trip.status} label={t[trip.status]} />
             </p>
             {trip.status === 'assigned' && (
-              <button onClick={() => sendAction('start')}>{t.start}</button>
+              <button onClick={startTrip}>{t.start}</button>
             )}
             {trip.status === 'started' && (
               <button onClick={() => sendAction('arrive')}>{t.arrive}</button>
             )}
             {trip.status === 'arrived' && (
               <button onClick={() => sendAction('finish')}>{t.finish}</button>
+            )}
+            {trip.status === 'started' && (
+              <a
+                className="route-button"
+                href={
+                  'https://www.google.com/maps/dir/?api=1&destination=' +
+                  encodeURIComponent(trip.destination) +
+                  '&travelmode=driving'
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t.openRoute}
+              </a>
             )}
             {trip.started_at && (
               <p>
