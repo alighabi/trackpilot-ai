@@ -360,3 +360,20 @@ body {
   color: #555;
   font-weight: 600;
 }
+
+.leg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-leg {
+  background: white;
+  color: #2563eb;
+  border: 2px solid #2563eb;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 12px;
+  margin-right: 8px;
+}
