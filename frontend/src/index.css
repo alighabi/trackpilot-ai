@@ -331,3 +331,14 @@ body {
   color: #333;
   margin-right: 8px;
 }
+
+.driver-status {
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e6f1fb;
+  color: #0c447c;
+  font-size: 13px;
+  font-weight: 600;
+}

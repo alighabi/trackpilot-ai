@@ -87,7 +87,12 @@ function CompanyPage({ t }) {
       {token ? (
         <>
           <CreateTrip drivers={drivers} onCreated={loadTrips} t={t} />
-          <DriversPanel drivers={drivers} onCreated={loadDrivers} t={t} />
+          <DriversPanel
+            drivers={drivers}
+            trips={trips}
+            onCreated={loadDrivers}
+            t={t}
+          />
           <TripList trips={trips} t={t} />
         </>
       ) : (

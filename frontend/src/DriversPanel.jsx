@@ -5,7 +5,16 @@ function formatCode(code) {
   return code.slice(0, 3) + '-' + code.slice(3)
 }
 
-function DriversPanel({ drivers, onCreated, t }) {
+function driverStatus(driverId, trips) {
+  const mine = trips.filter((trip) => trip.driver === driverId)
+  if (mine.some((trip) => trip.status === 'started')) return 'driverOnTrip'
+  if (mine.some((trip) => trip.status === 'arrived')) return 'driverArrived'
+  if (mine.some((trip) => trip.status === 'assigned')) return 'driverToStart'
+  if (mine.length > 0) return 'driverDone'
+  return 'driverFree'
+}
+
+function DriversPanel({ drivers, trips, onCreated, t }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [error, setError] = useState('')
@@ -46,6 +55,9 @@ function DriversPanel({ drivers, onCreated, t }) {
           <li key={d.id}>
             <span>
               {d.first_name} {d.last_name}
+            </span>
+            <span className="driver-status">
+              {t[driverStatus(d.id, trips)]}
             </span>
             <strong>{formatCode(d.code)}</strong>
           </li>
