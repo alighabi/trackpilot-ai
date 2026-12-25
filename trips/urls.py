@@ -11,6 +11,7 @@ from .views import (
     logout_view,
     LoginView,
     me_view,
+    driver_profile,
 )
 
 router = DefaultRouter()
@@ -18,6 +19,7 @@ router.register('trips', TripViewSet)
 router.register('drivers', DriverViewSet, basename='driver')
 
 urlpatterns = router.urls + [
+    path('driver-profile/', driver_profile),
     path('driver/<str:code>/', DriverTripView.as_view()),
     path('driver/<str:code>/start/', start_trip),
     path('driver/<str:code>/arrive/', arrive_trip),
