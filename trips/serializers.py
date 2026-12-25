@@ -4,6 +4,19 @@ from .models import Trip
 
 class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)
+    driver_name = serializers.SerializerMethodField()
+
+    def get_driver_name(self, trip):
+        if trip.driver:
+            return str(trip.driver)
+        return ''
+
+    def validate_driver(self, driver):
+        user = self.context['request'].user
+        if driver and driver.owner != user:
+            raise serializers.ValidationError('Invalid driver.')
+        return driver
+
     class Meta:
         model = Trip
         fields = '__all__'

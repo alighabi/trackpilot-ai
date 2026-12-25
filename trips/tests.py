@@ -257,3 +257,41 @@ class DriverModelTests(TestCase):
         codes = {self.make('Ali', 'Rossi').code for _ in range(20)}
         self.assertEqual(len(codes), 20)
 
+class TripDriverTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.alice_driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.bob_driver = Driver.objects.create(owner=self.bob, first_name='Bruno', last_name='Verdi')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_can_assign_own_driver(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi', 'driver': self.alice_driver.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['driver_name'], 'Anna Rossi')
+
+    def test_cannot_assign_other_company_driver(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi', 'driver': self.bob_driver.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Trip.objects.count(), 0)
+
+    def test_trip_without_driver_has_empty_name(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Pavia', 'destination': 'Lodi'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.json()['driver_name'], '')
+
