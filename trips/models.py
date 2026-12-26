@@ -117,9 +117,12 @@ class DriverMessage(models.Model):
         on_delete=models.CASCADE,
         related_name='messages',
     )
-    text = models.CharField(max_length=300)
+    text = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     read = models.BooleanField(default=False)
+    sender = models.CharField(max_length=10, default='company')
+    audio = models.BinaryField(null=True, blank=True)
+    audio_type = models.CharField(max_length=50, blank=True)
 
     class Meta:
         ordering = ['-created_at']
