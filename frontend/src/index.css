@@ -441,3 +441,70 @@ body {
 .trip-table th:nth-child(4) {
   width: 30%;
 }
+
+@media (max-width: 480px) {
+  .top-left {
+    top: 12px;
+    left: 12px;
+    gap: 8px;
+  }
+
+  .top-left .logo-box {
+    font-size: 15px;
+    padding: 6px 8px;
+  }
+
+  .back-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .language-select {
+    top: 12px;
+    right: 12px;
+    max-width: 96px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 56px;
+    }
+
+    .page-header button {
+      order: -1;
+    }
+
+    .company-name {
+      font-size: 18px;
+    }
+
+    .card input,
+    .card select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-right: 0;
+    }
+
+    .leg-row {
+      flex-direction: column;
+    }
+    @media (min-width: 481px) {
+      .leg-row input[type='time'] {
+        width: 110px;
+        flex: none;
+      }
+
+      .leg-row input:not([type='time']) {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+      }
+    }
+  }
+}
