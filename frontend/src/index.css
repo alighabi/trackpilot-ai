@@ -715,3 +715,71 @@ body {
   border-radius: 8px;
   font-size: 15px;
 }
+
+.icon-button {
+  background: transparent;
+  color: #0f4c81;
+  border: 1px solid #0f4c81;
+  border-radius: 8px;
+  padding: 6px;
+  width: auto;
+  margin: 0 0 0 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px 20px 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.modal h3 {
+  margin: 0 0 12px;
+  padding-right: 30px;
+}
+
+.modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  border: 1px solid #b8c4d0;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: #333;
+  font-size: 1.6rem;
+  line-height: 1;
+  border: none;
+  cursor: pointer;
+}
+
