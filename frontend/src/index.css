@@ -554,3 +554,50 @@ body {
     width: 40%;
   }
 }
+
+.trip-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trip-card {
+  border: 1px solid #dbe4f3;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #f8faff;
+}
+
+.trip-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trip-card-time {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f4c81;
+}
+
+.trip-card-route {
+  margin: 8px 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .trip-card .trip-actions {
+    flex-direction: column;
+  }
+
+  .trip-card .trip-actions button,
+  .trip-card .trip-actions .route-button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    font-size: 16px;
+    text-align: center;
+  }
+}
