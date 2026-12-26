@@ -1,3 +1,4 @@
+import extra from './translationsExtra.js'
 export const translations = {
   it: {
     driver: 'Autista',
@@ -768,4 +769,8 @@ export const translations = {
     demoNote:
       'ਸਿਰਫ਼ ਡੈਮੋ: ਅਸਲ ਨਿੱਜੀ ਡੇਟਾ ਦਾਖਲ ਨਾ ਕਰੋ। ਐਪ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇੱਕ ਪਹੁੰਚ ਟੋਕਨ ਸੰਭਾਲਦੀ ਹੈ ਅਤੇ ਟ੍ਰੈਕਿੰਗ ਜਾਂ ਇਸ਼ਤਿਹਾਰੀ ਕੂਕੀਜ਼ ਨਹੀਂ ਵਰਤਦੀ।',
   },
+}
+
+for (const lang of Object.keys(extra)) {
+  Object.assign(translations[lang], extra[lang])
 }
