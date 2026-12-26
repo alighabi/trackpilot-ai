@@ -11,13 +11,14 @@ from rest_framework.decorators import (
     permission_classes,
     throttle_classes,
 )
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Trip, Driver
+from .models import Trip, Driver, DriverMessage
 from .serializers import TripSerializer, DriverSerializer
 
 
@@ -136,6 +137,15 @@ class DriverViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    @action(detail=True, methods=['post'])
+    def message(self, request, pk=None):
+        driver = self.get_object()
+        text = str(request.data.get('text', '')).strip()
+        if not text or len(text) > 300:
+            return Response({'error': 'Invalid message'}, status=400)
+        DriverMessage.objects.create(driver=driver, text=text)
+        return Response({'ok': True}, status=201)
         
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -165,8 +175,26 @@ def driver_profile(request):
             'code': driver.code,
             'company_name': company.name if company else '',
             'logo_text': company.logo_text if company else '',
+            'messages': [
+                {'id': m.id, 'text': m.text, 'created_at': m.created_at, 'read': m.read}
+                for m in driver.messages.all()[:20]
+            ],
+            'unread': driver.messages.filter(read=False).count(),
             'trips': TripSerializer(trips, many=True).data,
+        
         }
     )
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_messages_read(request):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    driver.messages.filter(read=False).update(read=True)
+    return Response({'ok': True})
     
 
