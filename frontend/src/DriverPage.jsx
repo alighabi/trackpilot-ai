@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import StatusBadge from './StatusBadge'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Bell } from 'lucide-react'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
 
@@ -27,7 +27,25 @@ function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [profile, setProfile] = useState(null)
   const [showCode, setShowCode] = useState(false)
+  const [showMessages, setShowMessages] = useState(false)
   const [error, setError] = useState('')
+
+  const loggedIn = profile !== null
+
+  useEffect(() => {
+    if (!loggedIn) return
+    const id = setInterval(async () => {
+      const response = await fetch(API_URL + '/api/driver-profile/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      if (response.ok) {
+        setProfile(await response.json())
+      }
+    }, 30000)
+    return () => clearInterval(id)
+  }, [loggedIn, code])
 
   async function loadProfile() {
     const response = await fetch(API_URL + '/api/driver-profile/', {
@@ -72,10 +90,24 @@ function DriverPage({ t }) {
     sendAction(trip.code, 'start', position)
   }
 
+  async function toggleMessages() {
+    const opening = !showMessages
+    setShowMessages(opening)
+    if (opening && profile.unread > 0) {
+      await fetch(API_URL + '/api/driver-messages/read/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      setProfile({ ...profile, unread: 0 })
+    }
+  }
+
   function leave() {
     setProfile(null)
     setCode('')
     setError('')
+    setShowMessages(false)
   }
 
   const days = {}
@@ -93,6 +125,45 @@ function DriverPage({ t }) {
         <TopLeft t={t} />
         {profile && (
           <>
+            <div className="bell-box">
+              <button
+                type="button"
+                className="bell-button"
+                onClick={toggleMessages}
+                aria-label={t.messages}
+                title={t.messages}
+              >
+                <Bell
+                  size={22}
+                  className={profile.unread > 0 ? 'bell-ring' : ''}
+                />
+                {profile.unread > 0 && (
+                  <span className="bell-badge">{profile.unread}</span>
+                )}
+              </button>
+            </div>
+            {showMessages && (
+              <div className="messages-panel">
+                <h3>{t.messages}</h3>
+                {profile.messages.length === 0 && <p>{t.noMessages}</p>}
+                {profile.messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={m.read ? 'message-item' : 'message-item new'}
+                  >
+                    <small>
+                      {new Date(m.created_at).toLocaleString(t.locale, {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </small>
+                    <p>{m.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="driver-id">
               <div className="driver-code-row">
                 <span className="driver-code">
