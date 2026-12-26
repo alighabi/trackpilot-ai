@@ -669,3 +669,28 @@ body {
   border: 2px solid #0f4c81;
   box-shadow: 0 2px 8px rgba(15, 76, 129, 0.2);
 }
+
+@media (max-width: 480px) {
+  .driver-header {
+    padding-top: 64px;
+  }
+
+  .driver-header .driver-id {
+    position: static;
+    order: 1;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+  }
+
+  .driver-header .company-brand {
+    order: 2;
+  }
+
+  .driver-header > button {
+    order: 3;
+  }
+
+  .page-header .code-eye {
+    order: 0;
+  }
+}
