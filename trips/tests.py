@@ -391,6 +391,11 @@ class DriverProfileTests(TestCase):
         self.assertEqual(data['company_name'], '')
         self.assertEqual(data['logo_text'], '')
 
+    def test_profile_includes_trip_note(self):
+        self.make_trip(self.driver, note='Scarico in ritardo')
+        data = self.profile(self.driver.code).json()
+        self.assertEqual(data['trips'][0]['note'], 'Scarico in ritardo')
+
     def test_code_with_dash_and_lowercase_works(self):
         code = self.driver.code[:3] + '-' + self.driver.code[3:]
         response = self.profile(code.lower())

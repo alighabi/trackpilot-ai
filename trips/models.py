@@ -60,7 +60,7 @@ class Trip(models.Model):
     planned_start = models.DateTimeField(null=True, blank=True)
     start_lat = models.FloatField(null=True, blank=True)
     start_lng = models.FloatField(null=True, blank=True)
-
+    note = models.CharField(max_length=300, blank=True)
 class CompanyProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
