@@ -601,3 +601,71 @@ body {
     text-align: center;
   }
 }
+
+.driver-id h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+
+.driver-code-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.driver-code {
+  font-family: monospace;
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #0f4c81;
+}
+
+.page-header .code-eye {
+  background: none;
+  border: none;
+  padding: 4px;
+  color: #0f4c81;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.driver-header {
+  padding-top: 90px;
+  align-items: start;
+}
+
+.driver-header .driver-id {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.driver-header .company-brand {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.driver-header > button {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.driver-header .driver-id {
+  position: absolute;
+  top: 100px;
+  left: 20px;
+}
+
+.driver-header .driver-id {
+  background: #eaf3ff;
+  border: 1px solid #9ec5f0;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+
+.driver-header .driver-id {
+  background: white;
+  border: 2px solid #0f4c81;
+  box-shadow: 0 2px 8px rgba(15, 76, 129, 0.2);
+}
