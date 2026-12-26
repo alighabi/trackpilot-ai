@@ -706,3 +706,12 @@ body {
     width: 170px;
   }
 }
+
+.trip-note {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: #fff7d6;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  font-size: 15px;
+}

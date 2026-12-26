@@ -28,6 +28,8 @@ export const translations = {
     addLeg: 'Aggiungi tratta',
     route: 'Tratta',
     noTime: 'Senza orario',
+    note: "Nota per l'autista",
+    companyNote: "Messaggio dell'azienda",
     personalCode: 'Il tuo codice personale',
     enter: 'Entra',
     codeInvalid: 'Codice autista non valido.',
@@ -97,6 +99,9 @@ export const translations = {
     addLeg: 'Add leg',
     route: 'Route',
     noTime: 'No time set',
+    note: 'Note for the driver',
+
+    companyNote: 'Message from the company',
     personalCode: 'Your personal code',
     enter: 'Enter',
     codeInvalid: 'Invalid driver code.',

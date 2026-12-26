@@ -171,6 +171,11 @@ function DriverPage({ t }) {
                     <p className="trip-card-route">
                       {trip.origin} → {trip.destination}
                     </p>
+                    {trip.note && (
+                      <p className="trip-note">
+                        <strong>{t.companyNote}:</strong> {trip.note}
+                      </p>
+                    )}
                     <div className="trip-actions">
                       {trip.status === 'assigned' && (
                         <button onClick={() => startTrip(trip)}>
