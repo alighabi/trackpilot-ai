@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_URL, authFetch } from './api'
 
-const emptyLeg = { time: '', origin: '', destination: '', note: '' }
+const emptyLeg = { time: '', origin: '', destination: '' }
 
 function CreateTrip({ drivers, onCreated, t }) {
   const [driverId, setDriverId] = useState('')
@@ -18,10 +18,7 @@ function CreateTrip({ drivers, onCreated, t }) {
 
   function addLeg() {
     const last = legs[legs.length - 1]
-    setLegs([
-      ...legs,
-      { time: '', origin: last.destination, destination: '', note: '' },
-    ])
+    setLegs([...legs, { time: '', origin: last.destination, destination: '' }])
   }
 
   async function createTrips() {
@@ -33,7 +30,6 @@ function CreateTrip({ drivers, onCreated, t }) {
         body: JSON.stringify({
           origin: leg.origin,
           destination: leg.destination,
-          note: leg.note,
           driver: driverId || null,
           planned_start:
             day && leg.time
@@ -96,12 +92,6 @@ function CreateTrip({ drivers, onCreated, t }) {
             value={leg.destination}
             onChange={(e) => updateLeg(index, 'destination', e.target.value)}
             placeholder={t.destination}
-          />
-          <input
-            value={leg.note}
-            onChange={(e) => updateLeg(index, 'note', e.target.value)}
-            placeholder={t.note}
-            maxLength={300}
           />
         </div>
       ))}

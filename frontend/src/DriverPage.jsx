@@ -23,6 +23,32 @@ function getPosition() {
   })
 }
 
+let audioContext = null
+
+function unlockSound() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext
+  if (!AudioCtx) return
+  if (!audioContext) audioContext = new AudioCtx()
+  if (audioContext.state === 'suspended') audioContext.resume()
+}
+
+function playRing() {
+  if (audioContext) {
+    const now = audioContext.currentTime
+    for (const offset of [0, 0.3]) {
+      const osc = audioContext.createOscillator()
+      const gain = audioContext.createGain()
+      osc.frequency.value = 880
+      gain.gain.setValueAtTime(0.3, now + offset)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.25)
+      osc.connect(gain)
+      gain.connect(audioContext.destination)
+      osc.start(now + offset)
+      osc.stop(now + offset + 0.25)
+    }
+  }
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200])
+}
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [profile, setProfile] = useState(null)
@@ -31,6 +57,14 @@ function DriverPage({ t }) {
   const [error, setError] = useState('')
 
   const loggedIn = profile !== null
+  const unread = profile ? profile.unread : 0
+
+  useEffect(() => {
+    if (unread === 0 || showMessages) return
+    playRing()
+    const id = setInterval(playRing, 4000)
+    return () => clearInterval(id)
+  }, [unread, showMessages])
 
   useEffect(() => {
     if (!loggedIn) return
@@ -46,6 +80,7 @@ function DriverPage({ t }) {
     }, 30000)
     return () => clearInterval(id)
   }, [loggedIn, code])
+  unlockSound()
 
   async function loadProfile() {
     const response = await fetch(API_URL + '/api/driver-profile/', {
@@ -242,11 +277,6 @@ function DriverPage({ t }) {
                     <p className="trip-card-route">
                       {trip.origin} → {trip.destination}
                     </p>
-                    {trip.note && (
-                      <p className="trip-note">
-                        <strong>{t.companyNote}:</strong> {trip.note}
-                      </p>
-                    )}
                     <div className="trip-actions">
                       {trip.status === 'assigned' && (
                         <button onClick={() => startTrip(trip)}>
