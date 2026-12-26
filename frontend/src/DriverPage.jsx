@@ -121,79 +121,64 @@ function DriverPage({ t }) {
                     })
                   : t.noTime}
               </h3>
-              <div className="trip-table-wrap">
-                <table className="trip-table">
-                  <thead>
-                    <tr>
-                      <th>{t.time}</th>
-                      <th>{t.route}</th>
-                      <th>{t.status}</th>
-                      <th>{t.actions}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {days[day].map((trip) => (
-                      <tr key={trip.id}>
-                        <td>
-                          {trip.planned_start
-                            ? new Date(trip.planned_start).toLocaleTimeString(
-                                t.locale,
-                                { hour: '2-digit', minute: '2-digit' },
-                              )
-                            : '—'}
-                        </td>
-                        <td>
-                          {trip.origin} → {trip.destination}
-                        </td>
-                        <td>
-                          <StatusBadge
-                            status={trip.status}
-                            label={t[trip.status]}
-                          />
-                        </td>
-                        <td>
-                          <div className="trip-actions">
-                            {trip.status === 'assigned' && (
-                              <button onClick={() => startTrip(trip)}>
-                                {t.start}
-                              </button>
-                            )}
-                            {trip.status === 'started' && (
-                              <>
-                                <a
-                                  className="route-button"
-                                  href={
-                                    'https://www.google.com/maps/dir/?api=1&destination=' +
-                                    encodeURIComponent(trip.destination) +
-                                    '&travelmode=driving'
-                                  }
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  {t.openRoute}
-                                </a>
-                                <button
-                                  onClick={() =>
-                                    sendAction(trip.code, 'arrive')
-                                  }
-                                >
-                                  {t.arrive}
-                                </button>
-                              </>
-                            )}
-                            {trip.status === 'arrived' && (
-                              <button
-                                onClick={() => sendAction(trip.code, 'finish')}
-                              >
-                                {t.finish}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="trip-cards">
+                {days[day].map((trip) => (
+                  <div className="trip-card" key={trip.id}>
+                    <div className="trip-card-top">
+                      <span className="trip-card-time">
+                        {trip.planned_start
+                          ? new Date(trip.planned_start).toLocaleTimeString(
+                              t.locale,
+                              {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              },
+                            )
+                          : '—'}
+                      </span>
+                      <StatusBadge
+                        status={trip.status}
+                        label={t[trip.status]}
+                      />
+                    </div>
+                    <p className="trip-card-route">
+                      {trip.origin} → {trip.destination}
+                    </p>
+                    <div className="trip-actions">
+                      {trip.status === 'assigned' && (
+                        <button onClick={() => startTrip(trip)}>
+                          {t.start}
+                        </button>
+                      )}
+                      {trip.status === 'started' && (
+                        <>
+                          <a
+                            className="route-button"
+                            href={
+                              'https://www.google.com/maps/dir/?api=1&destination=' +
+                              encodeURIComponent(trip.destination) +
+                              '&travelmode=driving'
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t.openRoute}
+                          </a>
+                          <button
+                            onClick={() => sendAction(trip.code, 'arrive')}
+                          >
+                            {t.arrive}
+                          </button>
+                        </>
+                      )}
+                      {trip.status === 'arrived' && (
+                        <button onClick={() => sendAction(trip.code, 'finish')}>
+                          {t.finish}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
           ))}
