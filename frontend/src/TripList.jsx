@@ -52,7 +52,7 @@ function TripList({ trips, t }) {
                 <div key={driver}>
                   <h4 className="trip-driver-title">{driver || t.noDriver}</h4>
                   <div className="trip-table-wrap">
-                    <table className="trip-table">
+                    <table className="trip-table trip-table-company">
                       <thead>
                         <tr>
                           <th>{t.time}</th>

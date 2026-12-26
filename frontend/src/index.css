@@ -141,7 +141,7 @@ body {
 }
 
 .language-select {
-  position: fixed;
+  position: absolute;
   top: 20px;
   right: 20px;
   padding: 0.4rem 0.6rem;
@@ -460,51 +460,97 @@ body {
   }
 
   .language-select {
+    position: absolute;
     top: 12px;
     right: 12px;
     max-width: 96px;
     font-size: 13px;
   }
 
-  @media (max-width: 480px) {
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 56px;
-    }
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 56px;
+  }
 
-    .page-header button {
-      order: -1;
-    }
+  .page-header button {
+    order: -1;
+  }
 
-    .company-name {
-      font-size: 18px;
-    }
+  .company-name {
+    font-size: 18px;
+  }
 
-    .card input,
-    .card select {
-      width: 100%;
-      box-sizing: border-box;
-      margin-right: 0;
-    }
+  .card input,
+  .card select {
+    width: 100%;
+    box-sizing: border-box;
+    margin-right: 0;
+  }
 
-    .leg-row {
-      flex-direction: column;
-    }
-    @media (min-width: 481px) {
-      .leg-row input[type='time'] {
-        width: 110px;
-        flex: none;
-      }
+  .leg-row {
+    flex-direction: column;
+  }
 
-      .leg-row input:not([type='time']) {
-        flex: 1;
-        min-width: 0;
-        width: auto;
-      }
-    }
+  .trip-table th,
+  .trip-table td {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .trip-table td span {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .trip-table th:nth-child(1) {
+    width: 14%;
+  }
+
+  .trip-table th:nth-child(2) {
+    width: 30%;
+  }
+
+  .trip-table th:nth-child(3) {
+    width: 30%;
+  }
+
+  .trip-table th:nth-child(4) {
+    width: 26%;
+  }
+}
+
+@media (min-width: 481px) {
+  .leg-row input[type='time'] {
+    width: 110px;
+    flex: none;
+  }
+
+  .leg-row input:not([type='time']) {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .trip-table-company th:nth-child(4),
+  .trip-table-company td:nth-child(4) {
+    display: none;
+  }
+
+  .trip-table-company th:nth-child(1) {
+    width: 16%;
+  }
+
+  .trip-table-company th:nth-child(2) {
+    width: 44%;
+  }
+
+  .trip-table-company th:nth-child(3) {
+    width: 40%;
   }
 }
