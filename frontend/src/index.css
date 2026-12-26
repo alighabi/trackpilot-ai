@@ -100,12 +100,6 @@ button:hover {
   right: 40px;
 }
 
-.art-aereo {
-  width: 330px;
-  top: 60px;
-  left: 40px;
-}
-
 body {
   background: linear-gradient(135deg, #e0f2fe, #ede9fe, #fce7f3);
   background-attachment: fixed;
@@ -692,5 +686,23 @@ body {
 
   .page-header .code-eye {
     order: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .art {
+    opacity: 0.12;
+  }
+
+  .art-bilico {
+    width: 200px;
+  }
+
+  .art-motrice {
+    width: 180px;
+  }
+
+  .art-furgone {
+    width: 170px;
   }
 }
