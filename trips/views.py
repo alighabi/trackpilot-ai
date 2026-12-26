@@ -56,7 +56,7 @@ class DriverTripView(generics.RetrieveAPIView):
 def start_trip(request, code):
     trip = get_driver_trip(code)
     if trip.status != 'assigned':
-        return Response({'error': 'Trip already started'}, status=400)
+         return Response({'error': 'Trip already started'}, status=400)
     try:
         lat = float(request.data.get('lat'))
         lng = float(request.data.get('lng'))
@@ -158,9 +158,13 @@ def driver_profile(request):
     trips.sort(
         key=lambda trip: (trip.planned_start is None, trip.planned_start or start)
     )
+    company = getattr(driver.owner, 'company_profile', None)
     return Response(
         {
             'name': str(driver),
+            'code': driver.code,
+            'company_name': company.name if company else '',
+            'logo_text': company.logo_text if company else '',
             'trips': TripSerializer(trips, many=True).data,
         }
     )

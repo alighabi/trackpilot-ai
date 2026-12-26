@@ -379,6 +379,18 @@ class DriverProfileTests(TestCase):
         self.assertEqual(response.json()['name'], 'Anna Rossi')
         self.assertEqual(len(response.json()['trips']), 1)
 
+    def test_profile_includes_company_and_code(self):
+        CompanyProfile.objects.create(user=self.company, name='Alice Transport', logo_text='AT')
+        data = self.profile(self.driver.code).json()
+        self.assertEqual(data['company_name'], 'Alice Transport')
+        self.assertEqual(data['logo_text'], 'AT')
+        self.assertEqual(data['code'], self.driver.code)
+
+    def test_profile_without_company_has_empty_name(self):
+        data = self.profile(self.driver.code).json()
+        self.assertEqual(data['company_name'], '')
+        self.assertEqual(data['logo_text'], '')
+
     def test_code_with_dash_and_lowercase_works(self):
         code = self.driver.code[:3] + '-' + self.driver.code[3:]
         response = self.profile(code.lower())

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
+import { Eye, EyeOff } from 'lucide-react'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
 
@@ -25,6 +26,7 @@ function getPosition() {
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [profile, setProfile] = useState(null)
+  const [showCode, setShowCode] = useState(false)
   const [error, setError] = useState('')
 
   async function loadProfile() {
@@ -87,9 +89,35 @@ function DriverPage({ t }) {
 
   return (
     <div>
-      <header className="page-header">
+      <header className="page-header driver-header">
         <TopLeft t={t} />
-        {profile && <button onClick={leave}>{t.logout}</button>}
+        {profile && (
+          <>
+            <div className="driver-id">
+              <div className="driver-code-row">
+                <span className="driver-code">
+                  {profile.code.slice(0, 3)}-
+                  {showCode ? profile.code.slice(3) : '•••••••'}
+                </span>
+                <button
+                  type="button"
+                  className="code-eye"
+                  onClick={() => setShowCode(!showCode)}
+                >
+                  {showCode ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              <h2>{profile.name}</h2>
+            </div>
+            <div className="company-brand">
+              {profile.logo_text && (
+                <span className="company-logo">{profile.logo_text}</span>
+              )}
+              <span className="company-name">{profile.company_name}</span>
+            </div>
+            <button onClick={leave}>{t.logout}</button>
+          </>
+        )}
       </header>
 
       {!profile && (
@@ -108,7 +136,6 @@ function DriverPage({ t }) {
 
       {profile && (
         <div className="card">
-          <h2>{profile.name}</h2>
           {profile.trips.length === 0 && <p>—</p>}
           {Object.keys(days).map((day) => (
             <section key={day}>
