@@ -60,7 +60,7 @@ class Trip(models.Model):
     planned_start = models.DateTimeField(null=True, blank=True)
     start_lat = models.FloatField(null=True, blank=True)
     start_lng = models.FloatField(null=True, blank=True)
-
+    note = models.CharField(max_length=300, blank=True)
 class CompanyProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -110,3 +110,19 @@ class Driver(models.Model):
                     self.code = new_code
                     break
         super().save(*args, **kwargs)
+
+class DriverMessage(models.Model):
+    driver = models.ForeignKey(
+        Driver,
+        on_delete=models.CASCADE,
+        related_name='messages',
+    )
+    text = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.driver}: {self.text[:30]}'

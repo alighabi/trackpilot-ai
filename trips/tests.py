@@ -391,6 +391,11 @@ class DriverProfileTests(TestCase):
         self.assertEqual(data['company_name'], '')
         self.assertEqual(data['logo_text'], '')
 
+    def test_profile_includes_trip_note(self):
+        self.make_trip(self.driver, note='Scarico in ritardo')
+        data = self.profile(self.driver.code).json()
+        self.assertEqual(data['trips'][0]['note'], 'Scarico in ritardo')
+
     def test_code_with_dash_and_lowercase_works(self):
         code = self.driver.code[:3] + '-' + self.driver.code[3:]
         response = self.profile(code.lower())
@@ -437,4 +442,54 @@ class DriverProfileTests(TestCase):
         self.make_trip(self.driver, planned_start=now + timedelta(days=10))
         response = self.profile(self.driver.code)
         self.assertEqual(response.json()['trips'], [])
+
+class DriverMessageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.bob_driver = Driver.objects.create(owner=self.bob, first_name='Bruno', last_name='Verdi')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def send(self, driver, text, user='alice'):
+        return self.client.post(
+            f'/api/drivers/{driver.id}/message/',
+            {'text': text},
+            **self.auth(user),
+        )
+
+    def profile(self):
+        return self.client.post('/api/driver-profile/', {'code': self.driver.code}).json()
+
+    def test_company_can_message_own_driver(self):
+        response = self.send(self.driver, 'Scarico in ritardo')
+        self.assertEqual(response.status_code, 201)
+        data = self.profile()
+        self.assertEqual(data['unread'], 1)
+        self.assertEqual(data['messages'][0]['text'], 'Scarico in ritardo')
+
+    def test_cannot_message_other_company_driver(self):
+        response = self.send(self.bob_driver, 'Ciao')
+        self.assertEqual(response.status_code, 404)
+
+    def test_empty_message_is_rejected(self):
+        response = self.send(self.driver, '   ')
+        self.assertEqual(response.status_code, 400)
+
+    def test_message_too_long_is_rejected(self):
+        response = self.send(self.driver, 'a' * 301)
+        self.assertEqual(response.status_code, 400)
+
+    def test_mark_messages_as_read(self):
+        self.send(self.driver, 'Uno')
+        self.client.post('/api/driver-messages/read/', {'code': self.driver.code})
+        self.assertEqual(self.profile()['unread'], 0)
+
+    def test_read_with_wrong_code_is_rejected(self):
+        response = self.client.post('/api/driver-messages/read/', {'code': 'ZZZZZZZZZZ'})
+        self.assertEqual(response.status_code, 404)
 

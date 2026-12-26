@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Mail } from 'lucide-react'
 import { API_URL, authFetch } from './api'
 
 function formatCode(code) {
@@ -18,6 +19,9 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [error, setError] = useState('')
+  const [messageDriver, setMessageDriver] = useState(null)
+  const [messageText, setMessageText] = useState('')
+  const [messageError, setMessageError] = useState('')
 
   async function createDriver() {
     const response = await authFetch(API_URL + '/api/drivers/', {
@@ -32,6 +36,28 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
       onCreated()
     } else {
       setError('createFailed')
+    }
+  }
+
+  function openMessage(driver) {
+    setMessageDriver(driver)
+    setMessageText('')
+    setMessageError('')
+  }
+
+  async function sendMessage() {
+    const response = await authFetch(
+      API_URL + '/api/drivers/' + messageDriver.id + '/message/',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: messageText }),
+      },
+    )
+    if (response.ok) {
+      setMessageDriver(null)
+    } else {
+      setMessageError('createFailed')
     }
   }
 
@@ -60,9 +86,46 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
               {t[driverStatus(d.id, trips)]}
             </span>
             <strong>{formatCode(d.code)}</strong>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => openMessage(d)}
+              aria-label={t.messageTo + ' ' + d.first_name}
+              title={t.messageTo + ' ' + d.first_name}
+            >
+              <Mail size={18} />
+            </button>
           </li>
         ))}
       </ul>
+      {messageDriver && (
+        <div className="modal-backdrop" onClick={() => setMessageDriver(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setMessageDriver(null)}
+              aria-label={t.closeWindow}
+            >
+              ×
+            </button>
+            <h3>
+              {t.messageTo} {messageDriver.first_name} {messageDriver.last_name}
+            </h3>
+            <textarea
+              value={messageText}
+              onChange={(e) => setMessageText(e.target.value)}
+              placeholder={t.writeMessage}
+              maxLength={300}
+              rows={4}
+            />
+            <button onClick={sendMessage} disabled={!messageText.trim()}>
+              {t.sendMessage}
+            </button>
+            {messageError && <p className="error">{t[messageError]}</p>}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
