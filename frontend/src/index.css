@@ -968,3 +968,17 @@ body {
     transform: scale(1.1);
   }
 }
+
+.voice-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 6px 0 0;
+  padding: 8px 14px;
+}
+
+.voice-audio {
+  width: 100%;
+  margin-top: 6px;
+}

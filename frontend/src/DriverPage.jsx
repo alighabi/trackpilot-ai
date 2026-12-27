@@ -3,6 +3,7 @@ import StatusBadge from './StatusBadge'
 import { Eye, EyeOff, Bell } from 'lucide-react'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
+import VoicePlayer from './VoicePlayer'
 
 function dayKey(trip) {
   if (!trip.planned_start) return ''
@@ -58,6 +59,19 @@ function DriverPage({ t }) {
 
   const loggedIn = profile !== null
   const unread = profile ? profile.unread : 0
+
+  async function loadAudio(messageId) {
+    const response = await fetch(
+      API_URL + '/api/driver-messages/' + messageId + '/audio/',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      },
+    )
+    if (!response.ok) throw new Error('audio')
+    return response.blob()
+  }
 
   useEffect(() => {
     if (unread === 0 || showMessages) return
@@ -195,6 +209,9 @@ function DriverPage({ t }) {
                       })}
                     </small>
                     <p>{m.text}</p>
+                    {m.has_audio && (
+                      <VoicePlayer load={() => loadAudio(m.id)} t={t} />
+                    )}
                   </div>
                 ))}
               </div>
