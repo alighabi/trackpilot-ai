@@ -22,6 +22,9 @@ from .models import Trip, Driver, DriverMessage
 from .serializers import TripSerializer, DriverSerializer
 
 
+MAX_AUDIO_BYTES = 1024 * 1024
+
+
 def get_driver_trip(code):
     trip = get_object_or_404(Trip, code=code)
     if trip.code_expired():
@@ -142,9 +145,22 @@ class DriverViewSet(viewsets.ModelViewSet):
     def message(self, request, pk=None):
         driver = self.get_object()
         text = str(request.data.get('text', '')).strip()
-        if not text or len(text) > 300:
+        audio = request.FILES.get('audio')
+        if len(text) > 300 or (not text and audio is None):
             return Response({'error': 'Invalid message'}, status=400)
-        DriverMessage.objects.create(driver=driver, text=text)
+        audio_bytes = None
+        audio_type = ''
+        if audio is not None:
+            if audio.size > MAX_AUDIO_BYTES or not audio.content_type.startswith('audio/'):
+                return Response({'error': 'Invalid audio'}, status=400)
+            audio_bytes = audio.read()
+            audio_type = audio.content_type
+        DriverMessage.objects.create(
+            driver=driver,
+            text=text,
+            audio=audio_bytes,
+            audio_type=audio_type,
+        )
         return Response({'ok': True}, status=201)
         
 @api_view(['POST'])

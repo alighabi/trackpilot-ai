@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
 from .models import Trip, CompanyProfile, Driver
-# Create your tests here.
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 
 
@@ -492,4 +492,45 @@ class DriverMessageTests(TestCase):
     def test_read_with_wrong_code_is_rejected(self):
         response = self.client.post('/api/driver-messages/read/', {'code': 'ZZZZZZZZZZ'})
         self.assertEqual(response.status_code, 404)
+
+class DriverAudioTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        response = self.client.post('/api/login/', {'username': 'alice', 'password': 'test-pass-123'})
+        self.headers = {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def send_audio(self, content, content_type='audio/webm'):
+        file = SimpleUploadedFile('voice.webm', content, content_type=content_type)
+        return self.client.post(
+            f'/api/drivers/{self.driver.id}/message/',
+            {'audio': file},
+            **self.headers,
+        )
+
+    def test_company_can_send_audio_only(self):
+        content = b'fake-audio-bytes' * 10
+        response = self.send_audio(content)
+        self.assertEqual(response.status_code, 201)
+        message = self.driver.messages.first()
+        self.assertEqual(bytes(message.audio), content)
+        self.assertEqual(message.audio_type, 'audio/webm')
+        self.assertEqual(message.text, '')
+
+    def test_audio_too_big_is_rejected(self):
+        response = self.send_audio(b'0' * (1024 * 1024 + 1))
+        self.assertEqual(response.status_code, 400)
+
+    def test_non_audio_file_is_rejected(self):
+        response = self.send_audio(b'hello', content_type='text/plain')
+        self.assertEqual(response.status_code, 400)
+
+    def test_message_without_text_or_audio_is_rejected(self):
+        response = self.client.post(
+            f'/api/drivers/{self.driver.id}/message/',
+            {},
+            **self.headers,
+        )
+        self.assertEqual(response.status_code, 400)
 
