@@ -534,3 +534,35 @@ class DriverAudioTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+class DriverProfileMessagesTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+
+    def profile(self):
+        return self.client.post('/api/driver-profile/', {'code': self.driver.code}).json()
+
+    def test_profile_flags_audio_messages_without_sending_audio(self):
+        self.driver.messages.create(text='Ciao')
+        self.driver.messages.create(audio=b'abc', audio_type='audio/webm')
+        messages = self.profile()['messages']
+        self.assertEqual(sorted(m['has_audio'] for m in messages), [False, True])
+        for message in messages:
+            self.assertNotIn('audio', message)
+
+    def test_driver_own_messages_are_not_unread(self):
+        self.driver.messages.create(text='Da autista', sender='driver')
+        self.assertEqual(self.profile()['unread'], 0)
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.assertEqual(self.profile()['unread'], 1)
+
+    def test_marking_read_keeps_driver_messages_unread_for_company(self):
+        mine = self.driver.messages.create(text='Da autista', sender='driver')
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.client.post('/api/driver-messages/read/', {'code': self.driver.code})
+        mine.refresh_from_db()
+        self.assertFalse(mine.read)
+        self.assertEqual(self.profile()['unread'], 0)
+        
+

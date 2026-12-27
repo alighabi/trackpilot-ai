@@ -185,21 +185,30 @@ def driver_profile(request):
         key=lambda trip: (trip.planned_start is None, trip.planned_start or start)
     )
     company = getattr(driver.owner, 'company_profile', None)
+    messages = [
+        {
+            'id': m.id,
+            'text': m.text,
+            'created_at': m.created_at,
+            'read': m.read,
+            'sender': m.sender,
+            'has_audio': bool(m.audio_type),
+        }
+        for m in driver.messages.defer('audio')[:20]
+    ]
+    unread = driver.messages.filter(read=False, sender='company').count()
     return Response(
         {
             'name': str(driver),
             'code': driver.code,
             'company_name': company.name if company else '',
             'logo_text': company.logo_text if company else '',
-            'messages': [
-                {'id': m.id, 'text': m.text, 'created_at': m.created_at, 'read': m.read}
-                for m in driver.messages.all()[:20]
-            ],
-            'unread': driver.messages.filter(read=False).count(),
+            'messages': messages,
+            'unread': unread,
             'trips': TripSerializer(trips, many=True).data,
-        
         }
     )
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -210,7 +219,6 @@ def driver_messages_read(request):
     driver = Driver.objects.filter(code=code, active=True).first()
     if driver is None:
         return Response({'error': 'Driver not found'}, status=404)
-    driver.messages.filter(read=False).update(read=True)
+    driver.messages.filter(read=False, sender='company').update(read=True)
     return Response({'ok': True})
     
-
