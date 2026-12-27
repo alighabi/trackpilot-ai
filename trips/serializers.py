@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Driver
+from .models import Trip, Driver, Vehicle
 
 
 class TripSerializer(serializers.ModelSerializer):
@@ -39,5 +39,23 @@ class DriverSerializer(serializers.ModelSerializer):
         model = Driver
         fields = ['id', 'first_name', 'last_name', 'code', 'active', 'unread_replies']
         read_only_fields = ['code']
+
+class VehicleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vehicle
+        fields = ['id', 'plate', 'kind']
+
+    def validate_plate(self, value):
+        plate = ''.join(value.split()).upper()
+        if not plate:
+            raise serializers.ValidationError('Plate required')
+        request = self.context.get('request')
+        if request:
+            same = Vehicle.objects.filter(owner=request.user, plate=plate)
+            if self.instance:
+                same = same.exclude(pk=self.instance.pk)
+            if same.exists():
+                raise serializers.ValidationError('Plate already exists')
+        return plate
         
         

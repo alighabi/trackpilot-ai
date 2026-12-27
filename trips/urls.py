@@ -2,6 +2,7 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
+    VehicleViewSet,
     TripViewSet,
     DriverViewSet,
     DriverTripView,
@@ -20,6 +21,7 @@ from .views import (
 router = DefaultRouter()
 router.register('trips', TripViewSet)
 router.register('drivers', DriverViewSet, basename='driver')
+router.register('vehicles', VehicleViewSet, basename='vehicle')
 
 urlpatterns = router.urls + [
     path('driver-profile/', driver_profile),
