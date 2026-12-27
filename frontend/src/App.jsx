@@ -6,10 +6,15 @@ import DriverPage from './DriverPage'
 import Background from './Background'
 import Footer from './Footer'
 import { translations } from './translations'
+import { taglines } from './taglines'
 
 function App() {
   const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
-  const t = { ...translations.en, ...translations[lang] }
+  const t = {
+    ...translations.en,
+    tagline: taglines[lang] || translations.en.tagline,
+    ...translations[lang],
+  }
 
   function changeLang(newLang) {
     setLang(newLang)

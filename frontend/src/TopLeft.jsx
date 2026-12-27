@@ -8,7 +8,8 @@ function TopLeft({ t }) {
         <ArrowLeft size={20} />
       </Link>
       <Link to="/" className="logo-box">
-        Track Pilot AI
+        <span className="logo-title">Track Pilot</span>
+        <small className="logo-tagline">{t.tagline}</small>
       </Link>
     </div>
   )

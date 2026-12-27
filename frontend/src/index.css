@@ -899,3 +899,17 @@ body {
   color: #d4a017;
   fill: #f7d36b;
 }
+
+.logo-box .logo-title,
+.logo-box .logo-tagline {
+  display: block;
+}
+
+.logo-box .logo-tagline {
+  font-size: 0.65rem;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  color: #5b6b7b;
+  text-align: center;
+  margin-top: 2px;
+}

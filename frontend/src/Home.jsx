@@ -5,7 +5,10 @@ function Home({ t }) {
   return (
     <div className="home">
       <div className="home-logo">
-        <span className="logo-box">Track Pilot AI</span>
+        <span className="logo-box">
+          <span className="logo-title">Track Pilot</span>
+          <small className="logo-tagline">{t.tagline}</small>
+        </span>
       </div>
       <div className="home-choices">
         <Link to="/driver" className="home-card">
