@@ -631,4 +631,46 @@ class AudioEndpointsTests(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+class CompanyConversationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.driver.messages.create(text='OK', sender='driver')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_company_sees_conversation_with_both_senders(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 200)
+        senders = {m['sender'] for m in response.json()}
+        self.assertEqual(senders, {'company', 'driver'})
+
+    def test_other_company_cannot_see_conversation(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/', **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
+
+    def test_conversation_requires_login(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/')
+        self.assertIn(response.status_code, (401, 403))
+
+    def test_driver_list_shows_unread_replies(self):
+        response = self.client.get('/api/drivers/', **self.auth('alice'))
+        self.assertEqual(response.json()[0]['unread_replies'], 1)
+
+    def test_company_can_mark_replies_as_read(self):
+        headers = self.auth('alice')
+        response = self.client.post(f'/api/drivers/{self.driver.id}/replies-read/', **headers)
+        self.assertEqual(response.status_code, 200)
+        drivers = self.client.get('/api/drivers/', **headers).json()
+        self.assertEqual(drivers[0]['unread_replies'], 0)
+
+    def test_other_company_cannot_mark_replies_as_read(self):
+        response = self.client.post(f'/api/drivers/{self.driver.id}/replies-read/', **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
+
 

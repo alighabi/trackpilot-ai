@@ -30,9 +30,14 @@ class TripSerializer(serializers.ModelSerializer):
         ]
 
 class DriverSerializer(serializers.ModelSerializer):
+    unread_replies = serializers.SerializerMethodField()
+
+    def get_unread_replies(self, driver):
+        return driver.messages.filter(sender='driver', read=False).count()
+
     class Meta:
         model = Driver
-        fields = ['id', 'first_name', 'last_name', 'code', 'active']
+        fields = ['id', 'first_name', 'last_name', 'code', 'active', 'unread_replies']
         read_only_fields = ['code']
         
         

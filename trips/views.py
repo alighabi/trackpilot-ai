@@ -276,3 +276,29 @@ def driver_message_send(request):
         audio_type=audio_type,
     )
     return Response({'ok': True}, status=201)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def company_conversation(request, driver_id):
+    driver = get_object_or_404(Driver, id=driver_id, owner=request.user)
+    messages = [
+        {
+            'id': m.id,
+            'text': m.text,
+            'created_at': m.created_at,
+            'read': m.read,
+            'sender': m.sender,
+            'has_audio': bool(m.audio_type),
+        }
+        for m in driver.messages.defer('audio')[:50]
+    ]
+    return Response(messages)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def company_replies_read(request, driver_id):
+    driver = get_object_or_404(Driver, id=driver_id, owner=request.user)
+    driver.messages.filter(sender='driver', read=False).update(read=True)
+    return Response({'ok': True})
