@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Mail } from 'lucide-react'
 import { API_URL, authFetch } from './api'
+import VoiceRecorder from './VoiceRecorder'
 
 function formatCode(code) {
   return code.slice(0, 3) + '-' + code.slice(3)
@@ -21,6 +22,7 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
   const [error, setError] = useState('')
   const [messageDriver, setMessageDriver] = useState(null)
   const [messageText, setMessageText] = useState('')
+  const [voiceBlob, setVoiceBlob] = useState(null)
   const [messageError, setMessageError] = useState('')
 
   async function createDriver() {
@@ -42,17 +44,20 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
   function openMessage(driver) {
     setMessageDriver(driver)
     setMessageText('')
+    setVoiceBlob(null)
     setMessageError('')
   }
 
   async function sendMessage() {
+    const body = new FormData()
+    body.append('text', messageText)
+    if (voiceBlob) {
+      const name = voiceBlob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm'
+      body.append('audio', voiceBlob, name)
+    }
     const response = await authFetch(
       API_URL + '/api/drivers/' + messageDriver.id + '/message/',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: messageText }),
-      },
+      { method: 'POST', body },
     )
     if (response.ok) {
       setMessageDriver(null)
@@ -119,7 +124,11 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
               maxLength={300}
               rows={4}
             />
-            <button onClick={sendMessage} disabled={!messageText.trim()}>
+            <VoiceRecorder onChange={setVoiceBlob} t={t} />
+            <button
+              onClick={sendMessage}
+              disabled={!messageText.trim() && !voiceBlob}
+            >
               {t.sendMessage}
             </button>
             {messageError && <p className="error">{t[messageError]}</p>}

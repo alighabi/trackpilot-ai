@@ -913,3 +913,58 @@ body {
   text-align: center;
   margin-top: 2px;
 }
+
+.voice-recorder {
+  margin-bottom: 12px;
+}
+
+.voice-button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-stop {
+  background: #d62828;
+  animation: voice-pulse 1s ease-in-out infinite;
+}
+
+.voice-discard {
+  width: 40px;
+  height: 40px;
+  background: #6b7a8a;
+}
+
+.voice-recording,
+.voice-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voice-preview audio {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+
+.voice-timer {
+  font-size: 1.2rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes voice-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
