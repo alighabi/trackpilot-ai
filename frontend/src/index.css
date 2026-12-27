@@ -1031,3 +1031,47 @@ body {
   padding: 10px 14px;
   font-size: 1rem;
 }
+
+.page-header .inbox-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: #0f4c81;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  cursor: pointer;
+}
+
+.inbox-driver {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 6px 0;
+  padding: 12px 14px;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.inbox-count {
+  background: #d62828;
+  color: #fff;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 22px;
+  text-align: center;
+}
+
+.thread {
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
