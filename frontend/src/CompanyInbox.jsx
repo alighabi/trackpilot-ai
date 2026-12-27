@@ -3,6 +3,7 @@ import { Mail, Mic } from 'lucide-react'
 import { API_URL, authFetch } from './api'
 import VoiceRecorder from './VoiceRecorder'
 import VoicePlayer from './VoicePlayer'
+import { getAudioContext } from './sound'
 
 function messageLabel(text, t) {
   const quick = {
@@ -39,24 +40,9 @@ function CompanyInbox({ drivers, onChanged, t }) {
   const [messageError, setMessageError] = useState('')
   const [alarm, setAlarm] = useState(false)
   const threadRef = useRef(null)
-  const audioRef = useRef(null)
   const lastUnread = useRef(0)
 
   const totalUnread = drivers.reduce((sum, d) => sum + d.unread_replies, 0)
-
-  useEffect(() => {
-    function unlock() {
-      if (!audioRef.current) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext
-        audioRef.current = new AudioCtx()
-      }
-      if (audioRef.current.state === 'suspended') {
-        audioRef.current.resume()
-      }
-    }
-    window.addEventListener('click', unlock)
-    return () => window.removeEventListener('click', unlock)
-  }, [])
 
   useEffect(() => {
     if (totalUnread > lastUnread.current) setAlarm(true)
@@ -67,7 +53,8 @@ function CompanyInbox({ drivers, onChanged, t }) {
   useEffect(() => {
     if (!alarm) return
     function ring() {
-      if (audioRef.current) playSiren(audioRef.current)
+      const ctx = getAudioContext()
+      if (ctx) playSiren(ctx)
     }
     ring()
     const id = setInterval(ring, 1500)
