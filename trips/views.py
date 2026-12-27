@@ -1,4 +1,4 @@
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from datetime import timedelta
 
 from django.db.models import Q
@@ -12,7 +12,7 @@ from rest_framework.decorators import (
     throttle_classes,
 )
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
@@ -221,4 +221,58 @@ def driver_messages_read(request):
         return Response({'error': 'Driver not found'}, status=404)
     driver.messages.filter(read=False, sender='company').update(read=True)
     return Response({'ok': True})
-    
+def audio_response(message):
+    if message is None or not message.audio_type:
+        raise Http404
+    return HttpResponse(bytes(message.audio), content_type=message.audio_type)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_message_audio(request, message_id):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    message = driver.messages.filter(id=message_id).first()
+    return audio_response(message)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def company_message_audio(request, message_id):
+    message = DriverMessage.objects.filter(
+        id=message_id, driver__owner=request.user
+    ).first()
+    return audio_response(message)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_message_send(request):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    text = str(request.data.get('text', '')).strip()
+    audio = request.FILES.get('audio')
+    if len(text) > 300 or (not text and audio is None):
+        return Response({'error': 'Invalid message'}, status=400)
+    audio_bytes = None
+    audio_type = ''
+    if audio is not None:
+        if audio.size > MAX_AUDIO_BYTES or not audio.content_type.startswith('audio/'):
+            return Response({'error': 'Invalid audio'}, status=400)
+        audio_bytes = audio.read()
+        audio_type = audio.content_type
+    driver.messages.create(
+        sender='driver',
+        text=text,
+        audio=audio_bytes,
+        audio_type=audio_type,
+    )
+    return Response({'ok': True}, status=201)
