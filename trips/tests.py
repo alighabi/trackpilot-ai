@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.models import User
 from .models import Trip, CompanyProfile, Driver
-# Create your tests here.
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 
 
@@ -492,4 +492,185 @@ class DriverMessageTests(TestCase):
     def test_read_with_wrong_code_is_rejected(self):
         response = self.client.post('/api/driver-messages/read/', {'code': 'ZZZZZZZZZZ'})
         self.assertEqual(response.status_code, 404)
+
+class DriverAudioTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        response = self.client.post('/api/login/', {'username': 'alice', 'password': 'test-pass-123'})
+        self.headers = {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def send_audio(self, content, content_type='audio/webm'):
+        file = SimpleUploadedFile('voice.webm', content, content_type=content_type)
+        return self.client.post(
+            f'/api/drivers/{self.driver.id}/message/',
+            {'audio': file},
+            **self.headers,
+        )
+
+    def test_company_can_send_audio_only(self):
+        content = b'fake-audio-bytes' * 10
+        response = self.send_audio(content)
+        self.assertEqual(response.status_code, 201)
+        message = self.driver.messages.first()
+        self.assertEqual(bytes(message.audio), content)
+        self.assertEqual(message.audio_type, 'audio/webm')
+        self.assertEqual(message.text, '')
+
+    def test_audio_too_big_is_rejected(self):
+        response = self.send_audio(b'0' * (1024 * 1024 + 1))
+        self.assertEqual(response.status_code, 400)
+
+    def test_non_audio_file_is_rejected(self):
+        response = self.send_audio(b'hello', content_type='text/plain')
+        self.assertEqual(response.status_code, 400)
+
+    def test_message_without_text_or_audio_is_rejected(self):
+        response = self.client.post(
+            f'/api/drivers/{self.driver.id}/message/',
+            {},
+            **self.headers,
+        )
+        self.assertEqual(response.status_code, 400)
+
+class DriverProfileMessagesTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+
+    def profile(self):
+        return self.client.post('/api/driver-profile/', {'code': self.driver.code}).json()
+
+    def test_profile_flags_audio_messages_without_sending_audio(self):
+        self.driver.messages.create(text='Ciao')
+        self.driver.messages.create(audio=b'abc', audio_type='audio/webm')
+        messages = self.profile()['messages']
+        self.assertEqual(sorted(m['has_audio'] for m in messages), [False, True])
+        for message in messages:
+            self.assertNotIn('audio', message)
+
+    def test_driver_own_messages_are_not_unread(self):
+        self.driver.messages.create(text='Da autista', sender='driver')
+        self.assertEqual(self.profile()['unread'], 0)
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.assertEqual(self.profile()['unread'], 1)
+
+    def test_marking_read_keeps_driver_messages_unread_for_company(self):
+        mine = self.driver.messages.create(text='Da autista', sender='driver')
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.client.post('/api/driver-messages/read/', {'code': self.driver.code})
+        mine.refresh_from_db()
+        self.assertFalse(mine.read)
+        self.assertEqual(self.profile()['unread'], 0)
+
+class AudioEndpointsTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.other = Driver.objects.create(owner=self.alice, first_name='Carlo', last_name='Neri')
+        self.voice = self.driver.messages.create(audio=b'voice-bytes', audio_type='audio/webm')
+        self.text_only = self.driver.messages.create(text='Solo testo')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def listen(self, message, code):
+        return self.client.post(f'/api/driver-messages/{message.id}/audio/', {'code': code})
+
+    def test_driver_can_listen_to_own_audio(self):
+        response = self.listen(self.voice, self.driver.code)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'voice-bytes')
+        self.assertEqual(response['Content-Type'], 'audio/webm')
+
+    def test_driver_cannot_listen_to_audio_of_another_driver(self):
+        response = self.listen(self.voice, self.other.code)
+        self.assertEqual(response.status_code, 404)
+
+    def test_text_message_has_no_audio_to_listen(self):
+        response = self.listen(self.text_only, self.driver.code)
+        self.assertEqual(response.status_code, 404)
+
+    def test_company_can_listen_to_audio_of_own_driver(self):
+        response = self.client.get(f'/api/messages/{self.voice.id}/audio/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'voice-bytes')
+
+    def test_company_cannot_listen_to_audio_of_other_company(self):
+        response = self.client.get(f'/api/messages/{self.voice.id}/audio/', **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
+
+    def test_driver_can_send_voice_reply(self):
+        file = SimpleUploadedFile('voice.webm', b'reply-bytes', content_type='audio/webm')
+        response = self.client.post(
+            '/api/driver-messages/send/',
+            {'code': self.driver.code, 'audio': file},
+        )
+        self.assertEqual(response.status_code, 201)
+        reply = self.driver.messages.filter(sender='driver').first()
+        self.assertEqual(bytes(reply.audio), b'reply-bytes')
+
+    def test_driver_can_send_quick_text_reply(self):
+        response = self.client.post(
+            '/api/driver-messages/send/',
+            {'code': self.driver.code, 'text': 'OK'},
+        )
+        self.assertEqual(response.status_code, 201)
+        reply = self.driver.messages.filter(sender='driver').first()
+        self.assertEqual(reply.text, 'OK')
+
+    def test_send_with_wrong_code_is_rejected(self):
+        response = self.client.post(
+            '/api/driver-messages/send/',
+            {'code': 'ZZZZZZZZZZ', 'text': 'OK'},
+        )
+        self.assertEqual(response.status_code, 404)
+
+class CompanyConversationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Anna', last_name='Rossi')
+        self.driver.messages.create(text="Dall'azienda", sender='company')
+        self.driver.messages.create(text='OK', sender='driver')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_company_sees_conversation_with_both_senders(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 200)
+        senders = {m['sender'] for m in response.json()}
+        self.assertEqual(senders, {'company', 'driver'})
+
+    def test_other_company_cannot_see_conversation(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/', **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
+
+    def test_conversation_requires_login(self):
+        response = self.client.get(f'/api/drivers/{self.driver.id}/conversation/')
+        self.assertIn(response.status_code, (401, 403))
+
+    def test_driver_list_shows_unread_replies(self):
+        response = self.client.get('/api/drivers/', **self.auth('alice'))
+        self.assertEqual(response.json()[0]['unread_replies'], 1)
+
+    def test_company_can_mark_replies_as_read(self):
+        headers = self.auth('alice')
+        response = self.client.post(f'/api/drivers/{self.driver.id}/replies-read/', **headers)
+        self.assertEqual(response.status_code, 200)
+        drivers = self.client.get('/api/drivers/', **headers).json()
+        self.assertEqual(drivers[0]['unread_replies'], 0)
+
+    def test_other_company_cannot_mark_replies_as_read(self):
+        response = self.client.post(f'/api/drivers/{self.driver.id}/replies-read/', **self.auth('bob'))
+        self.assertEqual(response.status_code, 404)
+
 

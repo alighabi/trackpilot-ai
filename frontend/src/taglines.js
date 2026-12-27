@@ -1,0 +1,17 @@
+export const taglines = {
+  es: 'Fácil para cada conductor',
+  ro: 'Simplu pentru fiecare șofer',
+  sq: 'E lehtë për çdo shofer',
+  de: 'Einfach für jeden Fahrer',
+  fr: 'Facile pour chaque chauffeur',
+  pt: 'Fácil para cada motorista',
+  id: 'Mudah untuk setiap pengemudi',
+  fil: 'Madali para sa bawat driver',
+  ja: 'すべてのドライバーに使いやすく',
+  ru: 'Просто для каждого водителя',
+  zh: '让每位司机都轻松上手',
+  bn: 'প্রতিটি চালকের জন্য সহজ',
+  hi: 'हर ड्राइवर के लिए आसान',
+  ar: 'سهل لكل سائق',
+  pa: 'ਹਰ ਡਰਾਈਵਰ ਲਈ ਆਸਾਨ',
+}

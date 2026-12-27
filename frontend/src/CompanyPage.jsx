@@ -5,6 +5,7 @@ import DriversPanel from './DriversPanel'
 import Login from './Login'
 import { API_URL, authFetch } from './api'
 import TopLeft from './TopLeft'
+import CompanyInbox from './CompanyInbox'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -70,7 +71,10 @@ function CompanyPage({ t }) {
       loadTrips()
       loadMe()
       loadDrivers()
-      const timer = setInterval(loadTrips, 30000)
+      const timer = setInterval(() => {
+        loadTrips()
+        loadDrivers()
+      }, 30000)
       return () => clearInterval(timer)
     }
   }, [token])
@@ -79,6 +83,9 @@ function CompanyPage({ t }) {
     <div>
       <header className="page-header">
         <TopLeft t={t} />
+        {token && (
+          <CompanyInbox drivers={drivers} onChanged={loadDrivers} t={t} />
+        )}
         <div className="company-brand">
           {logoText && <span className="company-logo">{logoText}</span>}
           <span className="company-name">{companyName}</span>

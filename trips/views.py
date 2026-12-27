@@ -1,4 +1,4 @@
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from datetime import timedelta
 
 from django.db.models import Q
@@ -12,7 +12,7 @@ from rest_framework.decorators import (
     throttle_classes,
 )
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
@@ -20,6 +20,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .models import Trip, Driver, DriverMessage
 from .serializers import TripSerializer, DriverSerializer
+
+
+MAX_AUDIO_BYTES = 1024 * 1024
 
 
 def get_driver_trip(code):
@@ -142,9 +145,22 @@ class DriverViewSet(viewsets.ModelViewSet):
     def message(self, request, pk=None):
         driver = self.get_object()
         text = str(request.data.get('text', '')).strip()
-        if not text or len(text) > 300:
+        audio = request.FILES.get('audio')
+        if len(text) > 300 or (not text and audio is None):
             return Response({'error': 'Invalid message'}, status=400)
-        DriverMessage.objects.create(driver=driver, text=text)
+        audio_bytes = None
+        audio_type = ''
+        if audio is not None:
+            if audio.size > MAX_AUDIO_BYTES or not audio.content_type.startswith('audio/'):
+                return Response({'error': 'Invalid audio'}, status=400)
+            audio_bytes = audio.read()
+            audio_type = audio.content_type
+        DriverMessage.objects.create(
+            driver=driver,
+            text=text,
+            audio=audio_bytes,
+            audio_type=audio_type,
+        )
         return Response({'ok': True}, status=201)
         
 @api_view(['POST'])
@@ -169,21 +185,30 @@ def driver_profile(request):
         key=lambda trip: (trip.planned_start is None, trip.planned_start or start)
     )
     company = getattr(driver.owner, 'company_profile', None)
+    messages = [
+        {
+            'id': m.id,
+            'text': m.text,
+            'created_at': m.created_at,
+            'read': m.read,
+            'sender': m.sender,
+            'has_audio': bool(m.audio_type),
+        }
+        for m in driver.messages.defer('audio')[:20]
+    ]
+    unread = driver.messages.filter(read=False, sender='company').count()
     return Response(
         {
             'name': str(driver),
             'code': driver.code,
             'company_name': company.name if company else '',
             'logo_text': company.logo_text if company else '',
-            'messages': [
-                {'id': m.id, 'text': m.text, 'created_at': m.created_at, 'read': m.read}
-                for m in driver.messages.all()[:20]
-            ],
-            'unread': driver.messages.filter(read=False).count(),
+            'messages': messages,
+            'unread': unread,
             'trips': TripSerializer(trips, many=True).data,
-        
         }
     )
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -194,7 +219,86 @@ def driver_messages_read(request):
     driver = Driver.objects.filter(code=code, active=True).first()
     if driver is None:
         return Response({'error': 'Driver not found'}, status=404)
-    driver.messages.filter(read=False).update(read=True)
+    driver.messages.filter(read=False, sender='company').update(read=True)
     return Response({'ok': True})
-    
+def audio_response(message):
+    if message is None or not message.audio_type:
+        raise Http404
+    return HttpResponse(bytes(message.audio), content_type=message.audio_type)
 
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_message_audio(request, message_id):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    message = driver.messages.filter(id=message_id).first()
+    return audio_response(message)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def company_message_audio(request, message_id):
+    message = DriverMessage.objects.filter(
+        id=message_id, driver__owner=request.user
+    ).first()
+    return audio_response(message)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_message_send(request):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    text = str(request.data.get('text', '')).strip()
+    audio = request.FILES.get('audio')
+    if len(text) > 300 or (not text and audio is None):
+        return Response({'error': 'Invalid message'}, status=400)
+    audio_bytes = None
+    audio_type = ''
+    if audio is not None:
+        if audio.size > MAX_AUDIO_BYTES or not audio.content_type.startswith('audio/'):
+            return Response({'error': 'Invalid audio'}, status=400)
+        audio_bytes = audio.read()
+        audio_type = audio.content_type
+    driver.messages.create(
+        sender='driver',
+        text=text,
+        audio=audio_bytes,
+        audio_type=audio_type,
+    )
+    return Response({'ok': True}, status=201)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def company_conversation(request, driver_id):
+    driver = get_object_or_404(Driver, id=driver_id, owner=request.user)
+    messages = [
+        {
+            'id': m.id,
+            'text': m.text,
+            'created_at': m.created_at,
+            'read': m.read,
+            'sender': m.sender,
+            'has_audio': bool(m.audio_type),
+        }
+        for m in driver.messages.defer('audio')[:50]
+    ]
+    return Response(messages)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def company_replies_read(request, driver_id):
+    driver = get_object_or_404(Driver, id=driver_id, owner=request.user)
+    driver.messages.filter(sender='driver', read=False).update(read=True)
+    return Response({'ok': True})

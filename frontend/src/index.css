@@ -899,3 +899,179 @@ body {
   color: #d4a017;
   fill: #f7d36b;
 }
+
+.logo-box .logo-title,
+.logo-box .logo-tagline {
+  display: block;
+}
+
+.logo-box .logo-tagline {
+  font-size: 0.65rem;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  color: #5b6b7b;
+  text-align: center;
+  margin-top: 2px;
+}
+
+.voice-recorder {
+  margin-bottom: 12px;
+}
+
+.voice-button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-stop {
+  background: #d62828;
+  animation: voice-pulse 1s ease-in-out infinite;
+}
+
+.voice-discard {
+  width: 40px;
+  height: 40px;
+  background: #6b7a8a;
+}
+
+.voice-recording,
+.voice-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voice-preview audio {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+
+.voice-timer {
+  font-size: 1.2rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes voice-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.voice-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 6px 0 0;
+  padding: 8px 14px;
+}
+
+.voice-audio {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.message-item {
+  border: none;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 8px 0;
+}
+
+.message-item.theirs {
+  background: #f1f5f9;
+  margin-right: 28px;
+}
+
+.message-item.mine {
+  background: #dbeafe;
+  margin-left: 28px;
+}
+
+.message-item.new {
+  background: #fff7d6;
+  border-left: 4px solid #f0a500;
+}
+
+.message-item small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #5b6b7b;
+}
+
+.reply-box {
+  border-bottom: 1px solid #d5dde6;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quick-reply {
+  width: auto;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 1rem;
+}
+
+.page-header .inbox-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: #0f4c81;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  cursor: pointer;
+}
+
+.inbox-driver {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 6px 0;
+  padding: 12px 14px;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.inbox-count {
+  background: #d62828;
+  color: #fff;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 22px;
+  text-align: center;
+}
+
+.thread {
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}

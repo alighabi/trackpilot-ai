@@ -2,7 +2,7 @@ const extra = {
   es: {
     back: 'Atrás',
     footerText:
-      'Track Pilot AI: una forma sencilla de organizar los viajes y seguir el estado de los conductores.',
+      'Track Pilot: una forma sencilla de organizar los viajes y seguir el estado de los conductores.',
     showPassword: 'Mostrar contraseña',
     hidePassword: 'Ocultar contraseña',
     drivers: 'Conductores',
@@ -32,7 +32,7 @@ const extra = {
   ro: {
     back: 'Înapoi',
     footerText:
-      'Track Pilot AI: o modalitate simplă de a organiza cursele și de a urmări starea șoferilor.',
+      'Track Pilot: o modalitate simplă de a organiza cursele și de a urmări starea șoferilor.',
     showPassword: 'Arată parola',
     hidePassword: 'Ascunde parola',
     drivers: 'Șoferi',
@@ -62,7 +62,7 @@ const extra = {
   sq: {
     back: 'Mbrapa',
     footerText:
-      'Track Pilot AI: një mënyrë e thjeshtë për të organizuar udhëtimet dhe për të ndjekur gjendjen e shoferëve.',
+      'Track Pilot: një mënyrë e thjeshtë për të organizuar udhëtimet dhe për të ndjekur gjendjen e shoferëve.',
     showPassword: 'Shfaq fjalëkalimin',
     hidePassword: 'Fshih fjalëkalimin',
     drivers: 'Shoferët',
@@ -92,7 +92,7 @@ const extra = {
   de: {
     back: 'Zurück',
     footerText:
-      'Track Pilot AI: eine einfache Möglichkeit, Fahrten zu organisieren und den Status der Fahrer zu verfolgen.',
+      'Track Pilot: eine einfache Möglichkeit, Fahrten zu organisieren und den Status der Fahrer zu verfolgen.',
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     drivers: 'Fahrer',
@@ -122,7 +122,7 @@ const extra = {
   fr: {
     back: 'Retour',
     footerText:
-      "Track Pilot AI : un moyen simple d'organiser les trajets et de suivre l'état des chauffeurs.",
+      "Track Pilot : un moyen simple d'organiser les trajets et de suivre l'état des chauffeurs.",
     showPassword: 'Afficher le mot de passe',
     hidePassword: 'Masquer le mot de passe',
     drivers: 'Chauffeurs',
@@ -152,7 +152,7 @@ const extra = {
   pt: {
     back: 'Voltar',
     footerText:
-      'Track Pilot AI: uma forma simples de organizar viagens e acompanhar o estado dos motoristas.',
+      'Track Pilot: uma forma simples de organizar viagens e acompanhar o estado dos motoristas.',
     showPassword: 'Mostrar senha',
     hidePassword: 'Ocultar senha',
     drivers: 'Motoristas',
@@ -182,7 +182,7 @@ const extra = {
   id: {
     back: 'Kembali',
     footerText:
-      'Track Pilot AI: cara sederhana untuk mengatur perjalanan dan memantau status pengemudi.',
+      'Track Pilot: cara sederhana untuk mengatur perjalanan dan memantau status pengemudi.',
     showPassword: 'Tampilkan kata sandi',
     hidePassword: 'Sembunyikan kata sandi',
     drivers: 'Pengemudi',
@@ -212,7 +212,7 @@ const extra = {
   fil: {
     back: 'Bumalik',
     footerText:
-      'Track Pilot AI: isang simpleng paraan para ayusin ang mga biyahe at subaybayan ang katayuan ng mga driver.',
+      'Track Pilot: isang simpleng paraan para ayusin ang mga biyahe at subaybayan ang katayuan ng mga driver.',
     showPassword: 'Ipakita ang password',
     hidePassword: 'Itago ang password',
     drivers: 'Mga driver',
@@ -242,7 +242,7 @@ const extra = {
   ja: {
     back: '戻る',
     footerText:
-      'Track Pilot AI：運行を整理し、ドライバーの状況を確認するためのシンプルな方法。',
+      'Track Pilot：運行を整理し、ドライバーの状況を確認するためのシンプルな方法。',
     showPassword: 'パスワードを表示',
     hidePassword: 'パスワードを隠す',
     drivers: 'ドライバー',
@@ -272,7 +272,7 @@ const extra = {
   ru: {
     back: 'Назад',
     footerText:
-      'Track Pilot AI: простой способ организовать рейсы и следить за статусом водителей.',
+      'Track Pilot: простой способ организовать рейсы и следить за статусом водителей.',
     showPassword: 'Показать пароль',
     hidePassword: 'Скрыть пароль',
     drivers: 'Водители',
@@ -301,7 +301,7 @@ const extra = {
   },
   zh: {
     back: '返回',
-    footerText: 'Track Pilot AI：一种组织行程并跟踪司机状态的简单方式。',
+    footerText: 'Track Pilot：一种组织行程并跟踪司机状态的简单方式。',
     showPassword: '显示密码',
     hidePassword: '隐藏密码',
     drivers: '司机',
@@ -330,7 +330,7 @@ const extra = {
   bn: {
     back: 'পিছনে',
     footerText:
-      'Track Pilot AI: ট্রিপ সাজানো এবং চালকদের অবস্থা অনুসরণ করার একটি সহজ উপায়।',
+      'Track Pilot: ট্রিপ সাজানো এবং চালকদের অবস্থা অনুসরণ করার একটি সহজ উপায়।',
     showPassword: 'পাসওয়ার্ড দেখান',
     hidePassword: 'পাসওয়ার্ড লুকান',
     drivers: 'চালক',
@@ -359,7 +359,7 @@ const extra = {
   hi: {
     back: 'वापस',
     footerText:
-      'Track Pilot AI: यात्राओं को व्यवस्थित करने और ड्राइवरों की स्थिति देखने का एक आसान तरीका।',
+      'Track Pilot: यात्राओं को व्यवस्थित करने और ड्राइवरों की स्थिति देखने का एक आसान तरीका।',
     showPassword: 'पासवर्ड दिखाएँ',
     hidePassword: 'पासवर्ड छिपाएँ',
     drivers: 'ड्राइवर',
@@ -388,7 +388,7 @@ const extra = {
   ar: {
     back: 'رجوع',
     footerText:
-      'Track Pilot AI: طريقة بسيطة لتنظيم الرحلات ومتابعة حالة السائقين.',
+      'Track Pilot: طريقة بسيطة لتنظيم الرحلات ومتابعة حالة السائقين.',
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
     drivers: 'السائقون',
@@ -417,7 +417,7 @@ const extra = {
   pa: {
     back: 'ਪਿੱਛੇ',
     footerText:
-      'Track Pilot AI: ਸਫ਼ਰਾਂ ਨੂੰ ਸੰਗਠਿਤ ਕਰਨ ਅਤੇ ਡਰਾਈਵਰਾਂ ਦੀ ਸਥਿਤੀ ਦੇਖਣ ਦਾ ਇੱਕ ਸੌਖਾ ਤਰੀਕਾ।',
+      'Track Pilot: ਸਫ਼ਰਾਂ ਨੂੰ ਸੰਗਠਿਤ ਕਰਨ ਅਤੇ ਡਰਾਈਵਰਾਂ ਦੀ ਸਥਿਤੀ ਦੇਖਣ ਦਾ ਇੱਕ ਸੌਖਾ ਤਰੀਕਾ।',
     showPassword: 'ਪਾਸਵਰਡ ਦਿਖਾਓ',
     hidePassword: 'ਪਾਸਵਰਡ ਲੁਕਾਓ',
     drivers: 'ਡਰਾਈਵਰ',

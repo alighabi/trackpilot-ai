@@ -6,7 +6,7 @@ export const translations = {
     homeCompany: 'Azienda',
     back: 'Indietro',
     footerText:
-      'Track Pilot AI: un modo semplice per organizzare i viaggi e seguire lo stato degli autisti.',
+      'Track Pilot: un modo semplice per organizzare i viaggi e seguire lo stato degli autisti.',
     showPassword: 'Mostra password',
     hidePassword: 'Nascondi password',
     drivers: 'Autisti',
@@ -32,6 +32,17 @@ export const translations = {
     writeMessage: 'Scrivi il messaggio...',
     sendMessage: 'Invia',
     closeWindow: 'Chiudi',
+    tagline: 'Facile per ogni autista',
+    recordVoice: 'Registra un messaggio vocale',
+    stopRecording: 'Ferma',
+    discardVoice: 'Elimina',
+    micDenied: 'Microfono non consentito. Controlla i permessi del browser.',
+    micUnavailable: 'Il microfono non è disponibile su questo dispositivo.',
+    listen: 'Ascolta',
+    audioFailed: "Impossibile caricare l'audio.",
+    quickOk: 'OK',
+    quickLate: 'Sono in ritardo',
+    quickProblem: 'Ho un problema',
     messages: 'Messaggi',
     noMessages: 'Nessun messaggio',
     personalCode: 'Il tuo codice personale',
@@ -56,7 +67,7 @@ export const translations = {
     companyLogin: 'Accesso aziende',
     aboutApp: 'Informazioni su questa app',
     intro:
-      'Track Pilot AI è un progetto portfolio per gestire i viaggi di autisti e corrieri. Le aziende accedono qui per creare e seguire i viaggi. Gli autisti usano il modulo qui sotto con il codice del viaggio.',
+      'Track Pilot è un progetto portfolio per gestire i viaggi di autisti e corrieri. Le aziende accedono qui per creare e seguire i viaggi. Gli autisti usano il modulo qui sotto con il codice del viaggio.',
     demoLogin: 'Accesso demo',
     username: 'Utente',
     password: 'Password',
@@ -82,7 +93,7 @@ export const translations = {
     homeCompany: 'Company',
     back: 'Back',
     footerText:
-      'Track Pilot AI: a simple way to organize trips and follow driver status.',
+      'Track Pilot: a simple way to organize trips and follow driver status.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     drivers: 'Drivers',
@@ -107,6 +118,17 @@ export const translations = {
     writeMessage: 'Write your message...',
     sendMessage: 'Send',
     closeWindow: 'Close',
+    tagline: 'Easy for every driver',
+    recordVoice: 'Record a voice message',
+    stopRecording: 'Stop',
+    discardVoice: 'Delete',
+    micDenied: 'Microphone not allowed. Check the browser permissions.',
+    micUnavailable: 'The microphone is not available on this device.',
+    listen: 'Listen',
+    audioFailed: 'Could not load the audio.',
+    quickOk: 'OK',
+    quickLate: 'I am late',
+    quickProblem: 'I have a problem',
     messages: 'Messages',
     noMessages: 'No messages',
     personalCode: 'Your personal code',
@@ -130,7 +152,7 @@ export const translations = {
     companyLogin: 'Company login',
     aboutApp: 'About this app',
     intro:
-      'Track Pilot AI is a portfolio project: a trip management app for drivers and couriers. Companies log in here to create and follow trips. Drivers use the form below with a trip code.',
+      'Track Pilot is a portfolio project: a trip management app for drivers and couriers. Companies log in here to create and follow trips. Drivers use the form below with a trip code.',
     demoLogin: 'Demo login',
     username: 'Username',
     password: 'Password',
@@ -171,7 +193,7 @@ export const translations = {
     companyLogin: 'Acceso empresas',
     aboutApp: 'Acerca de esta app',
     intro:
-      'Track Pilot AI es un proyecto de portafolio para gestionar los viajes de conductores y mensajeros. Las empresas acceden aquí para crear y seguir los viajes. Los conductores usan el formulario de abajo con el código del viaje.',
+      'Track Pilot es un proyecto de portafolio para gestionar los viajes de conductores y mensajeros. Las empresas acceden aquí para crear y seguir los viajes. Los conductores usan el formulario de abajo con el código del viaje.',
     demoLogin: 'Acceso demo',
     username: 'Usuario',
     password: 'Contraseña',
@@ -213,7 +235,7 @@ export const translations = {
     companyLogin: 'Autentificare companie',
     aboutApp: 'Despre această aplicație',
     intro:
-      'Track Pilot AI este un proiect de portofoliu pentru gestionarea călătoriilor șoferilor și curierilor. Companiile se autentifică aici pentru a crea și urmări călătoriile. Șoferii folosesc formularul de mai jos cu codul călătoriei.',
+      'Track Pilot este un proiect de portofoliu pentru gestionarea călătoriilor șoferilor și curierilor. Companiile se autentifică aici pentru a crea și urmări călătoriile. Șoferii folosesc formularul de mai jos cu codul călătoriei.',
     demoLogin: 'Autentificare demo',
     username: 'Utilizator',
     password: 'Parolă',
@@ -256,7 +278,7 @@ export const translations = {
     companyLogin: 'Hyrja e kompanisë',
     aboutApp: 'Rreth këtij aplikacioni',
     intro:
-      'Track Pilot AI është një projekt portofoli për menaxhimin e udhëtimeve të shoferëve dhe korrierëve. Kompanitë hyjnë këtu për të krijuar dhe ndjekur udhëtimet. Shoferët përdorin formularin më poshtë me kodin e udhëtimit.',
+      'Track Pilot është një projekt portofoli për menaxhimin e udhëtimeve të shoferëve dhe korrierëve. Kompanitë hyjnë këtu për të krijuar dhe ndjekur udhëtimet. Shoferët përdorin formularin më poshtë me kodin e udhëtimit.',
     demoLogin: 'Hyrje demo',
     username: 'Përdoruesi',
     password: 'Fjalëkalimi',
@@ -298,7 +320,7 @@ export const translations = {
     companyLogin: 'Firmen-Login',
     aboutApp: 'Über diese App',
     intro:
-      'Track Pilot AI ist ein Portfolio-Projekt zur Verwaltung von Fahrten für Fahrer und Kuriere. Firmen melden sich hier an, um Fahrten zu erstellen und zu verfolgen. Fahrer nutzen das Formular unten mit dem Fahrtcode.',
+      'Track Pilot ist ein Portfolio-Projekt zur Verwaltung von Fahrten für Fahrer und Kuriere. Firmen melden sich hier an, um Fahrten zu erstellen und zu verfolgen. Fahrer nutzen das Formular unten mit dem Fahrtcode.',
     demoLogin: 'Demo-Login',
     username: 'Benutzername',
     password: 'Passwort',
@@ -341,7 +363,7 @@ export const translations = {
     companyLogin: 'Connexion entreprise',
     aboutApp: 'À propos de cette application',
     intro:
-      'Track Pilot AI est un projet de portfolio pour gérer les trajets des chauffeurs et des coursiers. Les entreprises se connectent ici pour créer et suivre les trajets. Les chauffeurs utilisent le formulaire ci-dessous avec le code du trajet.',
+      'Track Pilot est un projet de portfolio pour gérer les trajets des chauffeurs et des coursiers. Les entreprises se connectent ici pour créer et suivre les trajets. Les chauffeurs utilisent le formulaire ci-dessous avec le code du trajet.',
     demoLogin: 'Connexion démo',
     username: 'Identifiant',
     password: 'Mot de passe',
@@ -384,7 +406,7 @@ export const translations = {
     companyLogin: 'Login da empresa',
     aboutApp: 'Sobre este app',
     intro:
-      'O Track Pilot AI é um projeto de portfólio para gerenciar as viagens de motoristas e entregadores. As empresas entram aqui para criar e acompanhar as viagens. Os motoristas usam o formulário abaixo com o código da viagem.',
+      'O Track Pilot é um projeto de portfólio para gerenciar as viagens de motoristas e entregadores. As empresas entram aqui para criar e acompanhar as viagens. Os motoristas usam o formulário abaixo com o código da viagem.',
     demoLogin: 'Login de demonstração',
     username: 'Usuário',
     password: 'Senha',
@@ -426,7 +448,7 @@ export const translations = {
     companyLogin: 'Masuk perusahaan',
     aboutApp: 'Tentang aplikasi ini',
     intro:
-      'Track Pilot AI adalah proyek portofolio untuk mengelola perjalanan pengemudi dan kurir. Perusahaan masuk di sini untuk membuat dan memantau perjalanan. Pengemudi menggunakan formulir di bawah dengan kode perjalanan.',
+      'Track Pilot adalah proyek portofolio untuk mengelola perjalanan pengemudi dan kurir. Perusahaan masuk di sini untuk membuat dan memantau perjalanan. Pengemudi menggunakan formulir di bawah dengan kode perjalanan.',
     demoLogin: 'Masuk demo',
     username: 'Nama pengguna',
     password: 'Kata sandi',
@@ -468,7 +490,7 @@ export const translations = {
     companyLogin: 'Login ng kumpanya',
     aboutApp: 'Tungkol sa app na ito',
     intro:
-      'Ang Track Pilot AI ay isang portfolio project para sa pamamahala ng mga biyahe ng mga driver at courier. Dito nagla-log in ang mga kumpanya para gumawa at subaybayan ang mga biyahe. Ginagamit ng mga driver ang form sa ibaba kasama ang code ng biyahe.',
+      'Ang Track Pilot ay isang portfolio project para sa pamamahala ng mga biyahe ng mga driver at courier. Dito nagla-log in ang mga kumpanya para gumawa at subaybayan ang mga biyahe. Ginagamit ng mga driver ang form sa ibaba kasama ang code ng biyahe.',
     demoLogin: 'Demo login',
     username: 'Username',
     password: 'Password',
@@ -511,7 +533,7 @@ export const translations = {
     companyLogin: '企業ログイン',
     aboutApp: 'このアプリについて',
     intro:
-      'Track Pilot AI は、ドライバーや配送員の運行を管理するポートフォリオプロジェクトです。企業はここからログインして運行を作成・確認できます。ドライバーは下のフォームに運行コードを入力して使います。',
+      'Track Pilot は、ドライバーや配送員の運行を管理するポートフォリオプロジェクトです。企業はここからログインして運行を作成・確認できます。ドライバーは下のフォームに運行コードを入力して使います。',
     demoLogin: 'デモログイン',
     username: 'ユーザー名',
     password: 'パスワード',
@@ -553,7 +575,7 @@ export const translations = {
     companyLogin: 'Вход для компании',
     aboutApp: 'Об этом приложении',
     intro:
-      'Track Pilot AI — это портфолио-проект для управления рейсами водителей и курьеров. Компании входят здесь, чтобы создавать рейсы и следить за ними. Водители используют форму ниже с кодом рейса.',
+      'Track Pilot — это портфолио-проект для управления рейсами водителей и курьеров. Компании входят здесь, чтобы создавать рейсы и следить за ними. Водители используют форму ниже с кодом рейса.',
     demoLogin: 'Демо-вход',
     username: 'Имя пользователя',
     password: 'Пароль',
@@ -595,7 +617,7 @@ export const translations = {
     companyLogin: '公司登录',
     aboutApp: '关于此应用',
     intro:
-      'Track Pilot AI 是一个作品集项目，用于管理司机和快递员的行程。公司在此登录以创建和跟踪行程。司机在下方表单中输入行程代码即可使用。',
+      'Track Pilot 是一个作品集项目，用于管理司机和快递员的行程。公司在此登录以创建和跟踪行程。司机在下方表单中输入行程代码即可使用。',
     demoLogin: '演示登录',
     username: '用户名',
     password: '密码',
@@ -637,7 +659,7 @@ export const translations = {
     companyLogin: 'কোম্পানি লগইন',
     aboutApp: 'এই অ্যাপ সম্পর্কে',
     intro:
-      'Track Pilot AI একটি পোর্টফোলিও প্রজেক্ট, যা চালক ও কুরিয়ারদের ট্রিপ পরিচালনার জন্য তৈরি। কোম্পানিগুলো এখানে লগইন করে ট্রিপ তৈরি ও অনুসরণ করে। চালকরা নিচের ফর্মে ট্রিপের কোড দিয়ে ব্যবহার করেন।',
+      'Track Pilot একটি পোর্টফোলিও প্রজেক্ট, যা চালক ও কুরিয়ারদের ট্রিপ পরিচালনার জন্য তৈরি। কোম্পানিগুলো এখানে লগইন করে ট্রিপ তৈরি ও অনুসরণ করে। চালকরা নিচের ফর্মে ট্রিপের কোড দিয়ে ব্যবহার করেন।',
     demoLogin: 'ডেমো লগইন',
     username: 'ব্যবহারকারীর নাম',
     password: 'পাসওয়ার্ড',
@@ -678,7 +700,7 @@ export const translations = {
     companyLogin: 'कंपनी लॉगिन',
     aboutApp: 'इस ऐप के बारे में',
     intro:
-      'Track Pilot AI एक पोर्टफ़ोलियो प्रोजेक्ट है, जो ड्राइवरों और कूरियर की यात्राओं को प्रबंधित करने के लिए बनाया गया है। कंपनियाँ यहाँ लॉगिन करके यात्राएँ बनाती और देखती हैं। ड्राइवर नीचे दिए फ़ॉर्म में यात्रा का कोड डालकर इसका उपयोग करते हैं।',
+      'Track Pilot एक पोर्टफ़ोलियो प्रोजेक्ट है, जो ड्राइवरों और कूरियर की यात्राओं को प्रबंधित करने के लिए बनाया गया है। कंपनियाँ यहाँ लॉगिन करके यात्राएँ बनाती और देखती हैं। ड्राइवर नीचे दिए फ़ॉर्म में यात्रा का कोड डालकर इसका उपयोग करते हैं।',
     demoLogin: 'डेमो लॉगिन',
     username: 'उपयोगकर्ता नाम',
     password: 'पासवर्ड',
@@ -719,7 +741,7 @@ export const translations = {
     companyLogin: 'تسجيل دخول الشركة',
     aboutApp: 'حول هذا التطبيق',
     intro:
-      'Track Pilot AI مشروع ضمن ملف أعمال لإدارة رحلات السائقين وعمال التوصيل. تسجّل الشركات الدخول هنا لإنشاء الرحلات ومتابعتها. ويستخدم السائقون النموذج أدناه مع رمز الرحلة.',
+      'Track Pilot مشروع ضمن ملف أعمال لإدارة رحلات السائقين وعمال التوصيل. تسجّل الشركات الدخول هنا لإنشاء الرحلات ومتابعتها. ويستخدم السائقون النموذج أدناه مع رمز الرحلة.',
     demoLogin: 'دخول تجريبي',
     username: 'اسم المستخدم',
     password: 'كلمة المرور',
@@ -777,7 +799,7 @@ export const translations = {
     builtBy: 'ਮੁਹੰਮਦ ਅਲੀ ਘਾਬੀ ਦੁਆਰਾ ਬਣਾਇਆ ਗਿਆ, ਜੋ ਫੁੱਲ ਸਟੈਕ ਡਿਵੈਲਪਮੈਂਟ ਸਿੱਖ ਰਿਹਾ ਹੈ',
     sourceCode: 'GitHub ਉੱਤੇ ਸੋਰਸ ਕੋਡ',
     intro:
-      'Track Pilot AI ਡਰਾਈਵਰਾਂ ਅਤੇ ਕੋਰੀਅਰਾਂ ਦੀਆਂ ਯਾਤਰਾਵਾਂ ਸੰਭਾਲਣ ਲਈ ਇੱਕ ਪੋਰਟਫੋਲੀਓ ਪ੍ਰੋਜੈਕਟ ਹੈ। ਕੰਪਨੀਆਂ ਇੱਥੇ ਯਾਤਰਾਵਾਂ ਬਣਾਉਣ ਅਤੇ ਦੇਖਣ ਲਈ ਲੌਗਇਨ ਕਰਦੀਆਂ ਹਨ। ਡਰਾਈਵਰ ਯਾਤਰਾ ਕੋਡ ਨਾਲ ਹੇਠਾਂ ਦਿੱਤਾ ਫਾਰਮ ਵਰਤਦੇ ਹਨ।',
+      'Track Pilot ਡਰਾਈਵਰਾਂ ਅਤੇ ਕੋਰੀਅਰਾਂ ਦੀਆਂ ਯਾਤਰਾਵਾਂ ਸੰਭਾਲਣ ਲਈ ਇੱਕ ਪੋਰਟਫੋਲੀਓ ਪ੍ਰੋਜੈਕਟ ਹੈ। ਕੰਪਨੀਆਂ ਇੱਥੇ ਯਾਤਰਾਵਾਂ ਬਣਾਉਣ ਅਤੇ ਦੇਖਣ ਲਈ ਲੌਗਇਨ ਕਰਦੀਆਂ ਹਨ। ਡਰਾਈਵਰ ਯਾਤਰਾ ਕੋਡ ਨਾਲ ਹੇਠਾਂ ਦਿੱਤਾ ਫਾਰਮ ਵਰਤਦੇ ਹਨ।',
     demoNote:
       'ਸਿਰਫ਼ ਡੈਮੋ: ਅਸਲ ਨਿੱਜੀ ਡੇਟਾ ਦਾਖਲ ਨਾ ਕਰੋ। ਐਪ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇੱਕ ਪਹੁੰਚ ਟੋਕਨ ਸੰਭਾਲਦੀ ਹੈ ਅਤੇ ਟ੍ਰੈਕਿੰਗ ਜਾਂ ਇਸ਼ਤਿਹਾਰੀ ਕੂਕੀਜ਼ ਨਹੀਂ ਵਰਤਦੀ।',
   },

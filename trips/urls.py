@@ -13,6 +13,8 @@ from .views import (
     me_view,
     driver_profile,
     driver_messages_read,
+    driver_message_audio, company_message_audio, driver_message_send,
+    company_conversation, company_replies_read,
 )
 
 router = DefaultRouter()
@@ -22,6 +24,11 @@ router.register('drivers', DriverViewSet, basename='driver')
 urlpatterns = router.urls + [
     path('driver-profile/', driver_profile),
     path('driver-messages/read/', driver_messages_read),
+    path('driver-messages/send/', driver_message_send),
+    path('driver-messages/<int:message_id>/audio/', driver_message_audio),
+    path('messages/<int:message_id>/audio/', company_message_audio),
+    path('drivers/<int:driver_id>/conversation/', company_conversation),
+    path('drivers/<int:driver_id>/replies-read/', company_replies_read),
     path('driver/<str:code>/', DriverTripView.as_view()),
     path('driver/<str:code>/start/', start_trip),
     path('driver/<str:code>/arrive/', arrive_trip),
@@ -30,6 +37,8 @@ urlpatterns = router.urls + [
     path('refresh/', TokenRefreshView.as_view()),
     path('logout/', logout_view),
     path('me/', me_view),
+
 ]
+
 
 

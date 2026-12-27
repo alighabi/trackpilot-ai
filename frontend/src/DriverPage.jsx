@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import StatusBadge from './StatusBadge'
-import { Eye, EyeOff, Bell } from 'lucide-react'
+import { Eye, EyeOff, Bell, Mic } from 'lucide-react'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
+import VoicePlayer from './VoicePlayer'
+import VoiceRecorder from './VoiceRecorder'
 
 function dayKey(trip) {
   if (!trip.planned_start) return ''
@@ -49,11 +51,23 @@ function playRing() {
   }
   if (navigator.vibrate) navigator.vibrate([200, 100, 200])
 }
+
+function messageLabel(text, t) {
+  const quick = {
+    'quick:ok': '👍 ' + t.quickOk,
+    'quick:late': '⏱️ ' + t.quickLate,
+    'quick:problem': '⚠️ ' + t.quickProblem,
+  }
+  return quick[text] || text
+}
+
 function DriverPage({ t }) {
   const [code, setCode] = useState('')
   const [profile, setProfile] = useState(null)
   const [showCode, setShowCode] = useState(false)
   const [showMessages, setShowMessages] = useState(false)
+  const [replyBlob, setReplyBlob] = useState(null)
+  const [recorderKey, setRecorderKey] = useState(0)
   const [error, setError] = useState('')
 
   const loggedIn = profile !== null
@@ -80,9 +94,22 @@ function DriverPage({ t }) {
     }, 30000)
     return () => clearInterval(id)
   }, [loggedIn, code])
-  unlockSound()
+
+  async function loadAudio(messageId) {
+    const response = await fetch(
+      API_URL + '/api/driver-messages/' + messageId + '/audio/',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      },
+    )
+    if (!response.ok) throw new Error('audio')
+    return response.blob()
+  }
 
   async function loadProfile() {
+    unlockSound()
     const response = await fetch(API_URL + '/api/driver-profile/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -138,6 +165,27 @@ function DriverPage({ t }) {
     }
   }
 
+  async function sendReply(text) {
+    const body = new FormData()
+    body.append('code', code)
+    if (text) body.append('text', text)
+    if (replyBlob) {
+      const name = replyBlob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm'
+      body.append('audio', replyBlob, name)
+    }
+    const response = await fetch(API_URL + '/api/driver-messages/send/', {
+      method: 'POST',
+      body,
+    })
+    if (response.ok) {
+      setReplyBlob(null)
+      setRecorderKey(recorderKey + 1)
+      await loadProfile()
+    } else {
+      setError(response.status === 429 ? t.tooMany : t.codeInvalid)
+    }
+  }
+
   function leave() {
     setProfile(null)
     setCode('')
@@ -180,13 +228,53 @@ function DriverPage({ t }) {
             {showMessages && (
               <div className="messages-panel">
                 <h3>{t.messages}</h3>
+                <div className="reply-box">
+                  <div className="quick-replies">
+                    <button
+                      type="button"
+                      className="quick-reply"
+                      onClick={() => sendReply('quick:ok')}
+                    >
+                      👍 {t.quickOk}
+                    </button>
+                    <button
+                      type="button"
+                      className="quick-reply"
+                      onClick={() => sendReply('quick:late')}
+                    >
+                      ⏱️ {t.quickLate}
+                    </button>
+                    <button
+                      type="button"
+                      className="quick-reply"
+                      onClick={() => sendReply('quick:problem')}
+                    >
+                      ⚠️ {t.quickProblem}
+                    </button>
+                  </div>
+                  <VoiceRecorder
+                    key={recorderKey}
+                    onChange={setReplyBlob}
+                    t={t}
+                  />
+                  {replyBlob && (
+                    <button type="button" onClick={() => sendReply('')}>
+                      {t.sendMessage}
+                    </button>
+                  )}
+                </div>
                 {profile.messages.length === 0 && <p>{t.noMessages}</p>}
                 {profile.messages.map((m) => (
                   <div
                     key={m.id}
-                    className={m.read ? 'message-item' : 'message-item new'}
+                    className={
+                      'message-item ' +
+                      (m.sender === 'driver' ? 'mine' : 'theirs') +
+                      (!m.read && m.sender === 'company' ? ' new' : '')
+                    }
                   >
                     <small>
+                      {m.has_audio && <Mic size={14} />}
                       {new Date(m.created_at).toLocaleString(t.locale, {
                         day: 'numeric',
                         month: 'short',
@@ -194,7 +282,10 @@ function DriverPage({ t }) {
                         minute: '2-digit',
                       })}
                     </small>
-                    <p>{m.text}</p>
+                    {m.text && <p>{messageLabel(m.text, t)}</p>}
+                    {m.has_audio && (
+                      <VoicePlayer load={() => loadAudio(m.id)} t={t} />
+                    )}
                   </div>
                 ))}
               </div>
