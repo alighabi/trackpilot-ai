@@ -811,6 +811,45 @@ class TripTrailerTests(TestCase):
         )
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()['trailer_plate'], '')
+
+
+
+class TripDeleteTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def make_trip(self, username):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano'},
+            **self.auth(username),
+        )
+        return response.json()['id']
+
+    def test_delete_assigned_trip(self):
+        trip_id = self.make_trip('alice')
+        response = self.client.delete('/api/trips/' + str(trip_id) + '/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Trip.objects.filter(id=trip_id).exists())
+
+    def test_cannot_delete_started_trip(self):
+        trip_id = self.make_trip('alice')
+        Trip.objects.filter(id=trip_id).update(status='started')
+        response = self.client.delete('/api/trips/' + str(trip_id) + '/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(Trip.objects.filter(id=trip_id).exists())
+
+    def test_cannot_delete_other_company_trip(self):
+        trip_id = self.make_trip('bob')
+        response = self.client.delete('/api/trips/' + str(trip_id) + '/', **self.auth('alice'))
+        self.assertEqual(response.status_code, 404)
+        
         
         
 
