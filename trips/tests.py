@@ -5,6 +5,65 @@ from django.utils import timezone
 from django.contrib.auth.models import User
 from .models import Trip, CompanyProfile, Driver
 from django.core.files.uploadedfile import SimpleUploadedFile
+from .models import Vehicle
+
+
+class VehicleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.bob_vehicle = Vehicle.objects.create(owner=self.bob, plate='ZZ999ZZ', kind='truck')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def items(self, response):
+        data = response.json()
+        return data['results'] if isinstance(data, dict) else data
+
+    def test_create_vehicle_cleans_plate(self):
+        response = self.client.post(
+            '/api/vehicles/',
+            {'plate': 'ab 123 cd', 'kind': 'tractor'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['plate'], 'AB123CD')
+        self.assertEqual(Vehicle.objects.filter(owner=self.alice).count(), 1)
+
+    def test_duplicate_plate_same_company_rejected(self):
+        headers = self.auth('alice')
+        self.client.post('/api/vehicles/', {'plate': 'AB123CD', 'kind': 'truck'}, **headers)
+        response = self.client.post('/api/vehicles/', {'plate': 'ab 123cd', 'kind': 'truck'}, **headers)
+        self.assertEqual(response.status_code, 400)
+
+    def test_same_plate_other_company_allowed(self):
+        response = self.client.post(
+            '/api/vehicles/',
+            {'plate': 'ZZ999ZZ', 'kind': 'truck'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+
+    def test_list_only_own_vehicles(self):
+        alice_list = self.client.get('/api/vehicles/', **self.auth('alice'))
+        bob_list = self.client.get('/api/vehicles/', **self.auth('bob'))
+        self.assertEqual(len(self.items(alice_list)), 0)
+        self.assertEqual(len(self.items(bob_list)), 1)
+
+    def test_cannot_delete_other_company_vehicle(self):
+        response = self.client.delete(
+            '/api/vehicles/' + str(self.bob_vehicle.id) + '/',
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Vehicle.objects.filter(id=self.bob_vehicle.id).exists())
+
+    def test_vehicles_require_login(self):
+        response = self.client.get('/api/vehicles/')
+        self.assertEqual(response.status_code, 401)
 
 
 

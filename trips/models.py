@@ -129,3 +129,31 @@ class DriverMessage(models.Model):
 
     def __str__(self):
         return f'{self.driver}: {self.text[:30]}'
+
+
+
+class Vehicle(models.Model):
+    KIND_CHOICES = [
+        ('tractor', 'Tractor'),
+        ('trailer', 'Trailer'),
+        ('truck', 'Truck'),
+        ('van', 'Van'),
+    ]
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='vehicles',
+    )
+    plate = models.CharField(max_length=15)
+    kind = models.CharField(
+        max_length=10, choices=KIND_CHOICES, default='truck'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['plate']
+        unique_together = ['owner', 'plate']
+
+    def __str__(self):
+        return self.plate
+        

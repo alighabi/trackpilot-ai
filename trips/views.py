@@ -18,8 +18,8 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Trip, Driver, DriverMessage
-from .serializers import TripSerializer, DriverSerializer
+from .models import Trip, Driver, DriverMessage, Vehicle
+from .serializers import TripSerializer, DriverSerializer, VehicleSerializer
 
 
 MAX_AUDIO_BYTES = 1024 * 1024
@@ -302,3 +302,15 @@ def company_replies_read(request, driver_id):
     driver = get_object_or_404(Driver, id=driver_id, owner=request.user)
     driver.messages.filter(sender='driver', read=False).update(read=True)
     return Response({'ok': True})
+
+
+class VehicleViewSet(viewsets.ModelViewSet):
+    serializer_class = VehicleSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Vehicle.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
