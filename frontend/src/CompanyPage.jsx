@@ -7,6 +7,7 @@ import { API_URL, authFetch } from './api'
 import TopLeft from './TopLeft'
 import CompanyInbox from './CompanyInbox'
 import VehiclesPanel from './VehiclesPanel'
+import TodayBoard from './TodayBoard'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -96,6 +97,7 @@ function CompanyPage({ t }) {
 
       {token ? (
         <>
+          <TodayBoard trips={trips} t={t} />
           <CreateTrip drivers={drivers} onCreated={loadTrips} t={t} />
           <DriversPanel
             drivers={drivers}
