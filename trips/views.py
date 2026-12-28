@@ -42,6 +42,12 @@ class TripViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    def destroy(self, request, *args, **kwargs):
+        trip = self.get_object()
+        if trip.status != 'assigned':
+            return Response({'error': 'Only assigned trips can be deleted.'}, status=400)
+        return super().destroy(request, *args, **kwargs)
+
 
 class DriverTripView(generics.RetrieveAPIView):
     queryset = Trip.objects.all()
