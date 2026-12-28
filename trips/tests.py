@@ -732,4 +732,43 @@ class CompanyConversationTests(TestCase):
         response = self.client.post(f'/api/drivers/{self.driver.id}/replies-read/', **self.auth('bob'))
         self.assertEqual(response.status_code, 404)
 
+class TripVehicleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.alice_vehicle = Vehicle.objects.create(owner=self.alice, plate='AA111AA', kind='truck')
+        self.bob_vehicle = Vehicle.objects.create(owner=self.bob, plate='BB222BB', kind='truck')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_trip_with_own_vehicle(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano', 'vehicle': self.alice_vehicle.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['vehicle_plate'], 'AA111AA')
+
+    def test_trip_with_other_company_vehicle_rejected(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano', 'vehicle': self.bob_vehicle.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_trip_without_vehicle_still_works(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano'},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['vehicle_plate'], '')
+        
+
 
