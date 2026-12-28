@@ -1095,3 +1095,10 @@ body {
 .trip-table.trip-table-board th:nth-child(n) {
   width: auto;
 }
+
+.trip-card-plates {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}

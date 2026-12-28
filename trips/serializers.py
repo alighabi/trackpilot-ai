@@ -6,6 +6,7 @@ class TripSerializer(serializers.ModelSerializer):
     driver_name = serializers.SerializerMethodField()
     vehicle_plate = serializers.SerializerMethodField()
     trailer_plate = serializers.SerializerMethodField()
+    vehicle_kind = serializers.CharField(source='vehicle.kind', read_only=True, default='')
 
     def get_driver_name(self, trip):
         if trip.driver:

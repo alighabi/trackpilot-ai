@@ -6,6 +6,13 @@ import TopLeft from './TopLeft'
 import VoicePlayer from './VoicePlayer'
 import VoiceRecorder from './VoiceRecorder'
 
+const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
+
+function vehicleIcon(trip) {
+  if (trip.trailer_plate) return '🚛'
+  return vehicleIcons[trip.vehicle_kind] || ''
+}
+
 function dayKey(trip) {
   if (!trip.planned_start) return ''
   return new Date(trip.planned_start).toLocaleDateString('sv-SE')
@@ -368,6 +375,14 @@ function DriverPage({ t }) {
                     <p className="trip-card-route">
                       {trip.origin} → {trip.destination}
                     </p>
+                    {(trip.vehicle_plate || trip.trailer_plate) && (
+                      <p className="trip-card-plates">
+                        {vehicleIcon(trip)}{' '}
+                        {[trip.vehicle_plate, trip.trailer_plate]
+                          .filter(Boolean)
+                          .join(' + ')}
+                      </p>
+                    )}
                     <div className="trip-actions">
                       {trip.status === 'assigned' && (
                         <button onClick={() => startTrip(trip)}>

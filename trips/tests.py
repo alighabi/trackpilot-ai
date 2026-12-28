@@ -769,6 +769,7 @@ class TripVehicleTests(TestCase):
         )
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()['vehicle_plate'], '')
+        self.assertEqual(response.json()['vehicle_kind'], '')
 
 class TripTrailerTests(TestCase):
     def setUp(self):
@@ -792,6 +793,7 @@ class TripTrailerTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()['vehicle_plate'], 'TT111TT')
         self.assertEqual(response.json()['trailer_plate'], 'RR222RR')
+        self.assertEqual(response.json()['vehicle_kind'], 'tractor')
 
     def test_trip_with_other_company_trailer_rejected(self):
         response = self.client.post(
