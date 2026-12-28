@@ -6,6 +6,7 @@ import Login from './Login'
 import { API_URL, authFetch } from './api'
 import TopLeft from './TopLeft'
 import CompanyInbox from './CompanyInbox'
+import VehiclesPanel from './VehiclesPanel'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -103,6 +104,7 @@ function CompanyPage({ t }) {
             t={t}
           />
           <TripList trips={trips} t={t} />
+          <VehiclesPanel t={t} />
         </>
       ) : (
         <Login onLogin={handleLogin} t={t} />
