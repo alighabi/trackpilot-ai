@@ -97,7 +97,7 @@ function CompanyPage({ t }) {
 
       {token ? (
         <>
-          <TodayBoard trips={trips} t={t} />
+          <TodayBoard trips={trips} t={t} onDeleted={loadTrips} />
           <CreateTrip drivers={drivers} onCreated={loadTrips} t={t} />
           <DriversPanel
             drivers={drivers}
@@ -105,7 +105,7 @@ function CompanyPage({ t }) {
             onCreated={loadDrivers}
             t={t}
           />
-          <TripList trips={trips} t={t} />
+          <TripList trips={trips} t={t} onDeleted={loadTrips} />
           <VehiclesPanel t={t} />
         </>
       ) : (

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
+import DeleteTripButton from './DeleteTripButton'
 
 function dayOf(iso) {
   return iso ? new Date(iso).toLocaleDateString('sv-SE') : ''
@@ -23,7 +24,7 @@ function compareRows(a, b) {
   return new Date(a.planned_start) - new Date(b.planned_start)
 }
 
-function TodayBoard({ trips, t }) {
+function TodayBoard({ trips, t, onDeleted }) {
   const [day, setDay] = useState(dayOf(new Date().toISOString()))
   const rows = trips
     .filter((trip) => dayOf(trip.planned_start) === day)
@@ -52,6 +53,7 @@ function TodayBoard({ trips, t }) {
                 <th>{t.vehicle}</th>
                 <th>{t.status}</th>
                 <th>{t.colStarted}</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -70,6 +72,9 @@ function TodayBoard({ trips, t }) {
                     <StatusBadge status={trip.status} label={t[trip.status]} />
                   </td>
                   <td>{timeOf(trip.started_at, t.locale)}</td>
+                  <td>
+                    <DeleteTripButton trip={trip} onDeleted={onDeleted} t={t} />
+                  </td>
                 </tr>
               ))}
             </tbody>

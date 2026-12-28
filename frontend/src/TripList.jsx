@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StatusBadge from './StatusBadge'
+import DeleteTripButton from './DeleteTripButton'
 
 function dateKey(date) {
   return date.toLocaleDateString('sv-SE')
@@ -34,7 +35,7 @@ function byTime(a, b) {
   return new Date(a.planned_start || 0) - new Date(b.planned_start || 0)
 }
 
-function TripList({ trips, t }) {
+function TripList({ trips, t, onDeleted }) {
   const [weekStart, setWeekStart] = useState(mondayOf(new Date()))
   const days = groupTrips(trips)
 
@@ -112,7 +113,7 @@ function TripList({ trips, t }) {
                 <div key={driver}>
                   <h4 className="trip-driver-title">{driver || t.noDriver}</h4>
                   <div className="trip-table-wrap">
-                    <table className="trip-table trip-table-company">
+                    <table className="trip-table trip-table-board">
                       <thead>
                         <tr>
                           <th>{t.time}</th>
@@ -120,6 +121,7 @@ function TripList({ trips, t }) {
                           <th>{t.status}</th>
                           <th>{t.tripCode}</th>
                           <th>{t.vehicle}</th>
+                          <th></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -149,6 +151,13 @@ function TripList({ trips, t }) {
                               {[trip.vehicle_plate, trip.trailer_plate]
                                 .filter(Boolean)
                                 .join(' + ')}
+                            </td>
+                            <td>
+                              <DeleteTripButton
+                                trip={trip}
+                                onDeleted={onDeleted}
+                                t={t}
+                              />
                             </td>
                           </tr>
                         ))}
