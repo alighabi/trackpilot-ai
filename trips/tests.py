@@ -769,6 +769,47 @@ class TripVehicleTests(TestCase):
         )
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()['vehicle_plate'], '')
+
+class TripTrailerTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.tractor = Vehicle.objects.create(owner=self.alice, plate='TT111TT', kind='tractor')
+        self.trailer = Vehicle.objects.create(owner=self.alice, plate='RR222RR', kind='trailer')
+        self.bob_trailer = Vehicle.objects.create(owner=self.bob, plate='RR333RR', kind='trailer')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def test_trip_with_tractor_and_trailer(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano', 'vehicle': self.tractor.id, 'trailer': self.trailer.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['vehicle_plate'], 'TT111TT')
+        self.assertEqual(response.json()['trailer_plate'], 'RR222RR')
+
+    def test_trip_with_other_company_trailer_rejected(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano', 'trailer': self.bob_trailer.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_trip_without_trailer_still_works(self):
+        response = self.client.post(
+            '/api/trips/',
+            {'origin': 'Brescia', 'destination': 'Milano', 'vehicle': self.tractor.id},
+            **self.auth('alice'),
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['trailer_plate'], '')
+        
         
 
 
