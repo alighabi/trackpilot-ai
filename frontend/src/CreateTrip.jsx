@@ -11,16 +11,36 @@ async function getVehicles() {
 
 function CreateTrip({ drivers, onCreated, t }) {
   const [driverId, setDriverId] = useState('')
+  const [setup, setSetup] = useState('articulated')
   const [vehicleId, setVehicleId] = useState('')
+  const [trailerId, setTrailerId] = useState('')
   const [vehicles, setVehicles] = useState([])
   const [day, setDay] = useState('')
   const [legs, setLegs] = useState([emptyLeg])
   const [createdCodes, setCreatedCodes] = useState([])
   const [error, setError] = useState('')
 
+  const isArticulated = setup === 'articulated'
+  const vehicleKind = isArticulated ? 'tractor' : setup
+  const kindLabels = {
+    tractor: t.kindTractor,
+    truck: t.kindTruck,
+    van: t.kindVan,
+  }
+
   useEffect(() => {
     getVehicles().then(setVehicles)
   }, [])
+
+  function refreshVehicles() {
+    getVehicles().then(setVehicles)
+  }
+
+  function changeSetup(value) {
+    setSetup(value)
+    setVehicleId('')
+    setTrailerId('')
+  }
 
   function updateLeg(index, field, value) {
     setLegs(
@@ -44,6 +64,7 @@ function CreateTrip({ drivers, onCreated, t }) {
           destination: leg.destination,
           driver: driverId || null,
           vehicle: vehicleId || null,
+          trailer: isArticulated ? trailerId || null : null,
           planned_start:
             day && leg.time
               ? new Date(day + 'T' + leg.time).toISOString()
@@ -63,6 +84,7 @@ function CreateTrip({ drivers, onCreated, t }) {
     setLegs([emptyLeg])
     setDriverId('')
     setVehicleId('')
+    setTrailerId('')
     setDay('')
     setError('')
     onCreated()
@@ -81,20 +103,48 @@ function CreateTrip({ drivers, onCreated, t }) {
             </option>
           ))}
       </select>
+      <select value={setup} onChange={(e) => changeSetup(e.target.value)}>
+        <option value="articulated">{t.articulated}</option>
+        <option value="truck">{t.kindTruck}</option>
+        <option value="tractor">{t.kindTractor}</option>
+        <option value="van">{t.kindVan}</option>
+      </select>
       <select
         value={vehicleId}
         onChange={(e) => setVehicleId(e.target.value)}
-        onFocus={() => getVehicles().then(setVehicles)}
-        aria-label={t.vehicle}
-        title={t.vehicle}
+        onFocus={refreshVehicles}
+        aria-label={kindLabels[vehicleKind]}
+        title={kindLabels[vehicleKind]}
       >
-        <option value="">{t.noVehicle}</option>
-        {vehicles.map((v) => (
-          <option key={v.id} value={v.id}>
-            {v.plate}
-          </option>
-        ))}
+        <option value="">
+          {isArticulated ? kindLabels[vehicleKind] : t.plate}
+        </option>
+        {vehicles
+          .filter((v) => v.kind === vehicleKind)
+          .map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.plate}
+            </option>
+          ))}
       </select>
+      {isArticulated && (
+        <select
+          value={trailerId}
+          onChange={(e) => setTrailerId(e.target.value)}
+          onFocus={refreshVehicles}
+          aria-label={t.kindTrailer}
+          title={t.kindTrailer}
+        >
+          <option value="">{t.kindTrailer}</option>
+          {vehicles
+            .filter((v) => v.kind === 'trailer')
+            .map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.plate}
+              </option>
+            ))}
+        </select>
+      )}
       <input
         type="date"
         value={day}
