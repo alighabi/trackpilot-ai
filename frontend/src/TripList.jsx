@@ -1,8 +1,21 @@
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StatusBadge from './StatusBadge'
+
+function dateKey(date) {
+  return date.toLocaleDateString('sv-SE')
+}
 
 function dayKey(trip) {
   if (!trip.planned_start) return ''
-  return new Date(trip.planned_start).toLocaleDateString('sv-SE')
+  return dateKey(new Date(trip.planned_start))
+}
+
+function mondayOf(date) {
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d
 }
 
 function groupTrips(trips) {
@@ -21,87 +34,131 @@ function byTime(a, b) {
   return new Date(a.planned_start || 0) - new Date(b.planned_start || 0)
 }
 
-function compareDays(a, b) {
-  if (a === '') return 1
-  if (b === '') return -1
-  return a.localeCompare(b)
-}
-
 function TripList({ trips, t }) {
+  const [weekStart, setWeekStart] = useState(mondayOf(new Date()))
   const days = groupTrips(trips)
+
+  const weekKeys = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart)
+    d.setDate(d.getDate() + i)
+    return dateKey(d)
+  })
+  const shownDays = Object.keys(days)
+    .filter((day) => weekKeys.includes(day))
+    .sort()
+  if (days['']) shownDays.push('')
+
+  function moveWeek(step) {
+    const d = new Date(weekStart)
+    d.setDate(d.getDate() + step * 7)
+    setWeekStart(d)
+  }
+
+  function shortDate(key) {
+    return new Date(key + 'T00:00').toLocaleDateString(t.locale, {
+      day: 'numeric',
+      month: 'short',
+    })
+  }
 
   return (
     <div className="card">
       <details>
-        <summary className="all-trips-title">{t.allTrips}</summary>
-        {Object.keys(days)
-          .sort(compareDays)
-          .map((day) => (
-            <section key={day}>
-              <h3 className="trip-day">
-                {day
-                  ? new Date(day + 'T00:00').toLocaleDateString(t.locale, {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                    })
-                  : t.noTime}
-              </h3>
-              {Object.keys(days[day])
-                .sort()
-                .map((driver) => (
-                  <div key={driver}>
-                    <h4 className="trip-driver-title">
-                      {driver || t.noDriver}
-                    </h4>
-                    <div className="trip-table-wrap">
-                      <table className="trip-table trip-table-company">
-                        <thead>
-                          <tr>
-                            <th>{t.time}</th>
-                            <th>{t.route}</th>
-                            <th>{t.status}</th>
-                            <th>{t.tripCode}</th>
-                            <th>{t.vehicle}</th>
+        <summary className="all-trips-title">{t.weekTrips}</summary>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            margin: '12px 0',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => moveWeek(-1)}
+            aria-label={t.prevWeek}
+            title={t.prevWeek}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <strong>
+            {shortDate(weekKeys[0])} - {shortDate(weekKeys[6])}
+          </strong>
+          <button
+            type="button"
+            onClick={() => moveWeek(1)}
+            aria-label={t.nextWeek}
+            title={t.nextWeek}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+        {shownDays.length === 0 && <p>{t.noTripsWeek}</p>}
+        {shownDays.map((day) => (
+          <section key={day}>
+            <h3 className="trip-day">
+              {day
+                ? new Date(day + 'T00:00').toLocaleDateString(t.locale, {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                  })
+                : t.noTime}
+            </h3>
+            {Object.keys(days[day])
+              .sort()
+              .map((driver) => (
+                <div key={driver}>
+                  <h4 className="trip-driver-title">{driver || t.noDriver}</h4>
+                  <div className="trip-table-wrap">
+                    <table className="trip-table trip-table-company">
+                      <thead>
+                        <tr>
+                          <th>{t.time}</th>
+                          <th>{t.route}</th>
+                          <th>{t.status}</th>
+                          <th>{t.tripCode}</th>
+                          <th>{t.vehicle}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {days[day][driver].sort(byTime).map((trip) => (
+                          <tr key={trip.id}>
+                            <td>
+                              {trip.planned_start
+                                ? new Date(
+                                    trip.planned_start,
+                                  ).toLocaleTimeString(t.locale, {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })
+                                : '-'}
+                            </td>
+                            <td>
+                              {trip.origin} → {trip.destination}
+                            </td>
+                            <td>
+                              <StatusBadge
+                                status={trip.status}
+                                label={t[trip.status]}
+                              />
+                            </td>
+                            <td>{trip.code}</td>
+                            <td>
+                              {[trip.vehicle_plate, trip.trailer_plate]
+                                .filter(Boolean)
+                                .join(' + ')}
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {days[day][driver].sort(byTime).map((trip) => (
-                            <tr key={trip.id}>
-                              <td>
-                                {trip.planned_start
-                                  ? new Date(
-                                      trip.planned_start,
-                                    ).toLocaleTimeString(t.locale, {
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })
-                                  : '—'}
-                              </td>
-                              <td>
-                                {trip.origin} → {trip.destination}
-                              </td>
-                              <td>
-                                <StatusBadge
-                                  status={trip.status}
-                                  label={t[trip.status]}
-                                />
-                              </td>
-                              <td>{trip.code}</td>
-                              <td>
-                                {[trip.vehicle_plate, trip.trailer_plate]
-                                  .filter(Boolean)
-                                  .join(' + ')}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                ))}
-            </section>
-          ))}
+                </div>
+              ))}
+          </section>
+        ))}
       </details>
     </div>
   )
