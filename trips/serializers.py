@@ -5,6 +5,7 @@ class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)
     driver_name = serializers.SerializerMethodField()
     vehicle_plate = serializers.SerializerMethodField()
+    trailer_plate = serializers.SerializerMethodField()
 
     def get_driver_name(self, trip):
         if trip.driver:
@@ -15,6 +16,9 @@ class TripSerializer(serializers.ModelSerializer):
         if trip.vehicle:
             return trip.vehicle.plate
         return ''
+
+    def get_trailer_plate(self, trip):
+        return trip.trailer.plate if trip.trailer else ''
 
     def validate_driver(self, driver):
         user = self.context['request'].user
@@ -27,6 +31,9 @@ class TripSerializer(serializers.ModelSerializer):
         if vehicle and vehicle.owner != user:
             raise serializers.ValidationError('Invalid vehicle.')
         return vehicle
+
+    def validate_trailer(self, trailer):
+        return self.validate_vehicle(trailer)
 
     class Meta:
         model = Trip

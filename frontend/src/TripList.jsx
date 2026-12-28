@@ -85,7 +85,11 @@ function TripList({ trips, t }) {
                               />
                             </td>
                             <td>{trip.code}</td>
-                            <td>{trip.vehicle_plate}</td>
+                            <td>
+                              {[trip.vehicle_plate, trip.trailer_plate]
+                                .filter(Boolean)
+                                .join(' + ')}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

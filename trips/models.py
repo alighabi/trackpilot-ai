@@ -61,6 +61,7 @@ class Trip(models.Model):
     start_lat = models.FloatField(null=True, blank=True)
     start_lng = models.FloatField(null=True, blank=True)
     vehicle = models.ForeignKey('Vehicle', on_delete=models.SET_NULL, related_name='trips', null=True, blank=True)
+    trailer = models.ForeignKey('Vehicle', on_delete=models.SET_NULL, related_name='trailer_trips', null=True, blank=True)
     note = models.CharField(max_length=300, blank=True)
 class CompanyProfile(models.Model):
     user = models.OneToOneField(
