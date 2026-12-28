@@ -1,14 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { API_URL, authFetch } from './api'
 
 const emptyLeg = { time: '', origin: '', destination: '' }
 
+async function getVehicles() {
+  const response = await authFetch(API_URL + '/api/vehicles/')
+  if (!response.ok) return []
+  return response.json()
+}
+
 function CreateTrip({ drivers, onCreated, t }) {
   const [driverId, setDriverId] = useState('')
+  const [vehicleId, setVehicleId] = useState('')
+  const [vehicles, setVehicles] = useState([])
   const [day, setDay] = useState('')
   const [legs, setLegs] = useState([emptyLeg])
   const [createdCodes, setCreatedCodes] = useState([])
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    getVehicles().then(setVehicles)
+  }, [])
 
   function updateLeg(index, field, value) {
     setLegs(
@@ -31,6 +43,7 @@ function CreateTrip({ drivers, onCreated, t }) {
           origin: leg.origin,
           destination: leg.destination,
           driver: driverId || null,
+          vehicle: vehicleId || null,
           planned_start:
             day && leg.time
               ? new Date(day + 'T' + leg.time).toISOString()
@@ -49,6 +62,7 @@ function CreateTrip({ drivers, onCreated, t }) {
     setCreatedCodes(codes)
     setLegs([emptyLeg])
     setDriverId('')
+    setVehicleId('')
     setDay('')
     setError('')
     onCreated()
@@ -66,6 +80,20 @@ function CreateTrip({ drivers, onCreated, t }) {
               {d.first_name} {d.last_name}
             </option>
           ))}
+      </select>
+      <select
+        value={vehicleId}
+        onChange={(e) => setVehicleId(e.target.value)}
+        onFocus={() => getVehicles().then(setVehicles)}
+        aria-label={t.vehicle}
+        title={t.vehicle}
+      >
+        <option value="">{t.noVehicle}</option>
+        {vehicles.map((v) => (
+          <option key={v.id} value={v.id}>
+            {v.plate}
+          </option>
+        ))}
       </select>
       <input
         type="date"

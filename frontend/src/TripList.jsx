@@ -59,6 +59,7 @@ function TripList({ trips, t }) {
                           <th>{t.route}</th>
                           <th>{t.status}</th>
                           <th>{t.tripCode}</th>
+                          <th>{t.vehicle}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -84,6 +85,7 @@ function TripList({ trips, t }) {
                               />
                             </td>
                             <td>{trip.code}</td>
+                            <td>{trip.vehicle_plate}</td>
                           </tr>
                         ))}
                       </tbody>

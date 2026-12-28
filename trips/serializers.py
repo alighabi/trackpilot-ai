@@ -1,14 +1,19 @@
 from rest_framework import serializers
 from .models import Trip, Driver, Vehicle
 
-
 class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)
     driver_name = serializers.SerializerMethodField()
+    vehicle_plate = serializers.SerializerMethodField()
 
     def get_driver_name(self, trip):
         if trip.driver:
             return str(trip.driver)
+        return ''
+
+    def get_vehicle_plate(self, trip):
+        if trip.vehicle:
+            return trip.vehicle.plate
         return ''
 
     def validate_driver(self, driver):
@@ -16,6 +21,12 @@ class TripSerializer(serializers.ModelSerializer):
         if driver and driver.owner != user:
             raise serializers.ValidationError('Invalid driver.')
         return driver
+
+    def validate_vehicle(self, vehicle):
+        user = self.context['request'].user
+        if vehicle and vehicle.owner != user:
+            raise serializers.ValidationError('Invalid vehicle.')
+        return vehicle
 
     class Meta:
         model = Trip
@@ -28,7 +39,6 @@ class TripSerializer(serializers.ModelSerializer):
             'arrived_at',
             'finished_at',
         ]
-
 class DriverSerializer(serializers.ModelSerializer):
     unread_replies = serializers.SerializerMethodField()
 
