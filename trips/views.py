@@ -18,8 +18,8 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Trip, Driver, DriverMessage, Vehicle
-from .serializers import TripSerializer, DriverSerializer, VehicleSerializer
+from .models import Trip, Driver, DriverMessage, Vehicle, FuelStop
+from .serializers import TripSerializer, DriverSerializer, VehicleSerializer, FuelStopSerializer
 
 
 MAX_AUDIO_BYTES = 1024 * 1024
@@ -319,4 +319,38 @@ class VehicleViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+
+class FuelStopViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = FuelStopSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        stops = FuelStop.objects.filter(vehicle__owner=self.request.user)
+        vehicle = self.request.query_params.get('vehicle', '')
+        if vehicle.isdigit():
+            stops = stops.filter(vehicle_id=vehicle)
+        return stops
+
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def driver_fuel(request):
+    code = str(request.data.get('code', ''))
+    code = code.replace('-', '').replace(' ', '').upper()
+    driver = Driver.objects.filter(code=code, active=True).first()
+    if driver is None:
+        return Response({'error': 'Driver not found'}, status=404)
+    serializer = FuelStopSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    vehicle = serializer.validated_data['vehicle']
+    if not driver.trips.filter(vehicle=vehicle).exists():
+        return Response({'error': 'Invalid vehicle'}, status=400)
+    serializer.save(driver=driver)
+    return Response(serializer.data, status=201)
+    
+
 

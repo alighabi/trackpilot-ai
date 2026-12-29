@@ -849,6 +849,67 @@ class TripDeleteTests(TestCase):
         trip_id = self.make_trip('bob')
         response = self.client.delete('/api/trips/' + str(trip_id) + '/', **self.auth('alice'))
         self.assertEqual(response.status_code, 404)
+
+
+
+from .models import FuelStop
+
+
+class FuelStopTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.vehicle = Vehicle.objects.create(owner=self.alice, plate='AA111AA', kind='truck')
+        self.other_vehicle = Vehicle.objects.create(owner=self.alice, plate='AA222AA', kind='van')
+        self.driver = Driver.objects.create(owner=self.alice, first_name='Mario', last_name='Rossi')
+        self.code = self.driver.code
+        Trip.objects.create(
+            owner=self.alice,
+            origin='Brescia',
+            destination='Milano',
+            driver=self.driver,
+            vehicle=self.vehicle,
+        )
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def add_fuel(self, **extra):
+        data = {'code': self.code, 'vehicle': self.vehicle.id, 'litres': '85.50'}
+        data.update(extra)
+        return self.client.post('/api/driver-fuel/', data)
+
+    def test_driver_adds_fuel_stop(self):
+        response = self.add_fuel(amount='120.30', odometer_km=123456)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(FuelStop.objects.count(), 1)
+        self.assertEqual(response.json()['driver_name'], 'Mario Rossi')
+
+    def test_vehicle_not_in_driver_trips_rejected(self):
+        response = self.add_fuel(vehicle=self.other_vehicle.id)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(FuelStop.objects.count(), 0)
+
+    def test_wrong_code_rejected(self):
+        response = self.add_fuel(code='XXXXXXXXXX')
+        self.assertEqual(response.status_code, 404)
+
+    def test_litres_must_be_positive(self):
+        response = self.add_fuel(litres='0')
+        self.assertEqual(response.status_code, 400)
+
+    def test_company_sees_own_fuel_stops(self):
+        self.add_fuel()
+        response = self.client.get('/api/fuel/', **self.auth('alice'))
+        self.assertEqual(len(response.json()), 1)
+
+    def test_other_company_sees_nothing(self):
+        self.add_fuel()
+        response = self.client.get('/api/fuel/', **self.auth('bob'))
+        self.assertEqual(len(response.json()), 0)
+        
         
         
         

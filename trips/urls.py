@@ -3,6 +3,8 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     VehicleViewSet,
+    FuelStopViewSet,
+    driver_fuel,
     TripViewSet,
     DriverViewSet,
     DriverTripView,
@@ -22,9 +24,11 @@ router = DefaultRouter()
 router.register('trips', TripViewSet)
 router.register('drivers', DriverViewSet, basename='driver')
 router.register('vehicles', VehicleViewSet, basename='vehicle')
+router.register('fuel', FuelStopViewSet, basename='fuel')
 
 urlpatterns = router.urls + [
     path('driver-profile/', driver_profile),
+    path('driver-fuel/', driver_fuel),
     path('driver-messages/read/', driver_messages_read),
     path('driver-messages/send/', driver_message_send),
     path('driver-messages/<int:message_id>/audio/', driver_message_audio),
