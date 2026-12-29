@@ -5,6 +5,7 @@ import { API_URL } from './api'
 import TopLeft from './TopLeft'
 import VoicePlayer from './VoicePlayer'
 import VoiceRecorder from './VoiceRecorder'
+import FuelForm from './FuelForm'
 
 const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
 
@@ -16,6 +17,14 @@ function vehicleIcon(trip) {
 function dayKey(trip) {
   if (!trip.planned_start) return ''
   return new Date(trip.planned_start).toLocaleDateString('sv-SE')
+}
+
+function pickFuelTrip(trips) {
+  const open = trips.filter((x) => x.vehicle && x.status !== 'finished')
+  const active = open.find((x) => x.status !== 'assigned')
+  if (active) return active
+  const today = new Date().toLocaleDateString('sv-SE')
+  return open.find((x) => dayKey(x) === today) || null
 }
 
 function getPosition() {
@@ -423,6 +432,10 @@ function DriverPage({ t }) {
           ))}
           {error && <p className="error">{error}</p>}
         </div>
+      )}
+
+      {profile && (
+        <FuelForm code={code} trip={pickFuelTrip(profile.trips)} t={t} />
       )}
     </div>
   )
