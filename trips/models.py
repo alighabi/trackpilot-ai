@@ -177,9 +177,10 @@ class FuelStop(models.Model):
         max_digits=8, decimal_places=2, null=True, blank=True
     )
     odometer_km = models.PositiveIntegerField(null=True, blank=True)
+    card = models.CharField(max_length=40, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
-        
+
         

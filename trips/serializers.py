@@ -100,9 +100,10 @@ class FuelStopSerializer(serializers.ModelSerializer):
             'litres',
             'amount',
             'odometer_km',
+            'card',
             'created_at',
         ]
         read_only_fields = ['created_at']
-        
+
         
         
