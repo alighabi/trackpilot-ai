@@ -9,6 +9,7 @@ import CompanyInbox from './CompanyInbox'
 import VehiclesPanel from './VehiclesPanel'
 import TodayBoard from './TodayBoard'
 import FuelPanel from './FuelPanel'
+import DepotPanel from './DepotPanel'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -16,6 +17,7 @@ function CompanyPage({ t }) {
   const [token, setToken] = useState(localStorage.getItem('access') || '')
   const [companyName, setCompanyName] = useState('')
   const [logoText, setLogoText] = useState('')
+  const [depot, setDepot] = useState({ name: '', address: '', phone: '' })
 
   function handleLogin(access, refresh) {
     localStorage.setItem('access', access)
@@ -30,6 +32,7 @@ function CompanyPage({ t }) {
     setTrips([])
     setCompanyName('')
     setLogoText('')
+    setDepot({ name: '', address: '', phone: '' })
   }
 
   async function loadTrips() {
@@ -47,6 +50,11 @@ function CompanyPage({ t }) {
       const data = await response.json()
       setCompanyName(data.company_name)
       setLogoText(data.logo_text)
+      setDepot({
+        name: data.depot_name,
+        address: data.depot_address,
+        phone: data.depot_phone,
+      })
     }
   }
 
@@ -109,6 +117,7 @@ function CompanyPage({ t }) {
           <TripList trips={trips} t={t} onDeleted={loadTrips} />
           <VehiclesPanel t={t} />
           <FuelPanel t={t} />
+          <DepotPanel depot={depot} onSaved={loadMe} t={t} />
         </>
       ) : (
         <Login onLogin={handleLogin} t={t} />
