@@ -1206,3 +1206,67 @@ body {
 .plate-icon {
   font-size: 30px;
 }
+
+.fuel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fuel-item {
+  padding: 10px 12px;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+}
+
+.fuel-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fuel-item .plate-eu {
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+.fuel-item .plate-number {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+.fuel-item-litres {
+  font-size: 20px;
+  font-weight: bold;
+  color: #185fa5;
+}
+
+.fuel-item-who {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5e5e5e;
+}
+
+.fuel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fuel-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e6f1fb;
+  color: #0c447c;
+  font-size: 12px;
+}
+
+.section-title {
+  color: #0c447c;
+}
+
+.section-title svg {
+  vertical-align: middle;
+  margin-right: 8px;
+}

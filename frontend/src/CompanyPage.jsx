@@ -8,6 +8,7 @@ import TopLeft from './TopLeft'
 import CompanyInbox from './CompanyInbox'
 import VehiclesPanel from './VehiclesPanel'
 import TodayBoard from './TodayBoard'
+import FuelPanel from './FuelPanel'
 
 function CompanyPage({ t }) {
   const [trips, setTrips] = useState([])
@@ -107,6 +108,7 @@ function CompanyPage({ t }) {
           />
           <TripList trips={trips} t={t} onDeleted={loadTrips} />
           <VehiclesPanel t={t} />
+          <FuelPanel t={t} />
         </>
       ) : (
         <Login onLogin={handleLogin} t={t} />

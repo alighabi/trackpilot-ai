@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react'
 import StatusBadge from './StatusBadge'
 import DeleteTripButton from './DeleteTripButton'
 
@@ -65,7 +65,10 @@ function TripList({ trips, t, onDeleted }) {
   return (
     <div className="card">
       <details>
-        <summary className="all-trips-title">{t.weekTrips}</summary>
+        <summary className="all-trips-title section-title">
+          <CalendarRange size={24} color="#0f6e56" />
+          {t.weekTrips}
+        </summary>
         <div
           style={{
             display: 'flex',
