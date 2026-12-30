@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Driver, Vehicle
+from .models import Trip, Driver, Vehicle, FuelStop
 
 class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)
@@ -75,5 +75,35 @@ class VehicleSerializer(serializers.ModelSerializer):
             if same.exists():
                 raise serializers.ValidationError('Plate already exists')
         return plate
+
+
+
+class FuelStopSerializer(serializers.ModelSerializer):
+    vehicle_plate = serializers.CharField(source='vehicle.plate', read_only=True)
+    driver_name = serializers.SerializerMethodField()
+
+    def get_driver_name(self, stop):
+        return str(stop.driver) if stop.driver else ''
+
+    def validate_litres(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Litres must be positive.')
+        return value
+
+    class Meta:
+        model = FuelStop
+        fields = [
+            'id',
+            'vehicle',
+            'vehicle_plate',
+            'driver_name',
+            'litres',
+            'amount',
+            'odometer_km',
+            'card',
+            'created_at',
+        ]
+        read_only_fields = ['created_at']
+
         
         

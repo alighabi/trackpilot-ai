@@ -158,4 +158,29 @@ class Vehicle(models.Model):
 
     def __str__(self):
         return self.plate
+
+
+
+class FuelStop(models.Model):
+    vehicle = models.ForeignKey(
+        'Vehicle', on_delete=models.CASCADE, related_name='fuel_stops'
+    )
+    driver = models.ForeignKey(
+        'Driver',
+        on_delete=models.SET_NULL,
+        related_name='fuel_stops',
+        null=True,
+        blank=True,
+    )
+    litres = models.DecimalField(max_digits=7, decimal_places=2)
+    amount = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
+    odometer_km = models.PositiveIntegerField(null=True, blank=True)
+    card = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
         

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_URL, authFetch } from './api'
+import { CirclePlus } from 'lucide-react'
 
 const emptyLeg = { time: '', origin: '', destination: '' }
 
@@ -92,7 +93,10 @@ function CreateTrip({ drivers, onCreated, t }) {
 
   return (
     <div className="card">
-      <h2>{t.newTrip}</h2>
+      <h2 className="section-title">
+        <CirclePlus size={24} color="#3b6d11" />
+        {t.newTrip}
+      </h2>
       <select value={driverId} onChange={(e) => setDriverId(e.target.value)}>
         <option value="">{t.noDriver}</option>
         {drivers

@@ -1102,3 +1102,171 @@ body {
   font-weight: 700;
   color: #1a1a1a;
 }
+
+.fuel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.fuel-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fuel-field svg {
+  flex: none;
+  color: #0f4c81;
+}
+
+.fuel-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.fuel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ba7517;
+}
+
+.plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.plate {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid #0c447c;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.plate-eu {
+  display: flex;
+  align-items: center;
+  padding: 4px 7px;
+  background: #185fa5;
+  color: #e6f1fb;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.plate-number {
+  padding: 4px 12px;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #0c447c;
+}
+
+.fuel-receipt {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #97c459;
+  border-radius: 10px;
+  background: #eaf3de;
+}
+
+.fuel-receipt-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  color: #27500a;
+}
+
+.fuel-receipt-time {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.fuel-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #c0dd97;
+  color: #27500a;
+}
+
+.plates {
+  align-items: center;
+}
+
+.plate-icon {
+  font-size: 30px;
+}
+
+.fuel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fuel-item {
+  padding: 10px 12px;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+}
+
+.fuel-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fuel-item .plate-eu {
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+.fuel-item .plate-number {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+.fuel-item-litres {
+  font-size: 20px;
+  font-weight: bold;
+  color: #185fa5;
+}
+
+.fuel-item-who {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5e5e5e;
+}
+
+.fuel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fuel-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e6f1fb;
+  color: #0c447c;
+  font-size: 12px;
+}
+
+.section-title {
+  color: #0c447c;
+}
+
+.section-title svg {
+  vertical-align: middle;
+  margin-right: 8px;
+}

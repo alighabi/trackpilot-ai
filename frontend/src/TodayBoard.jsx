@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
 import DeleteTripButton from './DeleteTripButton'
+import { CalendarDays } from 'lucide-react'
 
 function dayOf(iso) {
   return iso ? new Date(iso).toLocaleDateString('sv-SE') : ''
@@ -32,7 +33,11 @@ function TodayBoard({ trips, t, onDeleted }) {
 
   return (
     <div className="card">
-      <h2>{t.todayTitle}</h2>
+      <h2 className="section-title">
+        <CalendarDays size={24} color="#d85a30" />
+        {t.todayTitle}
+      </h2>
+
       <input
         type="date"
         value={day}

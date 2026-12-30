@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { API_URL, authFetch } from './api'
+import { Users } from 'lucide-react'
 
 function formatCode(code) {
   return code.slice(0, 3) + '-' + code.slice(3)
@@ -37,7 +38,10 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
 
   return (
     <div className="card">
-      <h2>{t.drivers}</h2>
+      <h2 className="section-title">
+        <Users size={24} color="#534ab7" />
+        {t.drivers}
+      </h2>
       <input
         value={firstName}
         onChange={(e) => setFirstName(e.target.value)}
