@@ -18,7 +18,7 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Trip, Driver, DriverMessage, Vehicle, FuelStop
+from .models import Trip, Driver, DriverMessage, Vehicle, FuelStop, CompanyProfile
 from .serializers import TripSerializer, DriverSerializer, VehicleSerializer, FuelStopSerializer
 
 
@@ -129,6 +129,10 @@ class LoginView(TokenObtainPairView):
 @api_view(['GET', 'PATCH'])
 def me_view(request):
     profile = getattr(request.user, 'company_profile', None)
+    if request.method == 'PATCH' and not profile:
+        profile = CompanyProfile.objects.create(
+            user=request.user, name=request.user.username
+        )
     if request.method == 'PATCH' and profile:
         limits = {'depot_name': 100, 'depot_address': 200, 'depot_phone': 30}
         for field, limit in limits.items():

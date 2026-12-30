@@ -345,6 +345,19 @@ class MeApiTests(TestCase):
         )
         self.assertEqual(len(response.json()['depot_phone']), 30)
 
+    
+    def test_me_patch_creates_missing_profile(self):
+        response = self.client.patch(
+            '/api/me/',
+            {'depot_name': 'Base Brescia'},
+            content_type='application/json',
+            **self.headers(),
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['depot_name'], 'Base Brescia')
+        self.assertEqual(data['company_name'], 'acme')
+
 class DriverModelTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(
