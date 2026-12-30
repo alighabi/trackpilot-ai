@@ -126,16 +126,26 @@ class LoginView(TokenObtainPairView):
     throttle_scope = 'login'
 
     
-@api_view(['GET'])
+@api_view(['GET', 'PATCH'])
 def me_view(request):
     profile = getattr(request.user, 'company_profile', None)
+    if request.method == 'PATCH' and profile:
+        limits = {'depot_name': 100, 'depot_address': 200, 'depot_phone': 30}
+        for field, limit in limits.items():
+            if field in request.data:
+                setattr(profile, field, str(request.data[field]).strip()[:limit])
+        profile.save()
     return Response(
         {
             'username': request.user.username,
             'company_name': profile.name if profile else '',
             'logo_text': profile.logo_text if profile else '',
+            'depot_name': profile.depot_name if profile else '',
+            'depot_address': profile.depot_address if profile else '',
+            'depot_phone': profile.depot_phone if profile else '',
         }
     )
+   
 
 class DriverViewSet(viewsets.ModelViewSet):
     serializer_class = DriverSerializer
@@ -209,6 +219,9 @@ def driver_profile(request):
             'code': driver.code,
             'company_name': company.name if company else '',
             'logo_text': company.logo_text if company else '',
+            'depot_name': company.depot_name if company else '',
+            'depot_address': company.depot_address if company else '',
+            'depot_phone': company.depot_phone if company else '',
             'messages': messages,
             'unread': unread,
             'trips': TripSerializer(trips, many=True).data,

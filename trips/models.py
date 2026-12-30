@@ -71,6 +71,9 @@ class CompanyProfile(models.Model):
     )
     name = models.CharField(max_length=100)
     logo_text = models.CharField(max_length=4, blank=True)
+    depot_name = models.CharField(max_length=100, blank=True)
+    depot_address = models.CharField(max_length=200, blank=True)
+    depot_phone = models.CharField(max_length=30, blank=True)
 
     def __str__(self):
         return self.name
@@ -171,6 +174,7 @@ class FuelStop(models.Model):
         related_name='fuel_stops',
         null=True,
         blank=True,
+   
     )
     litres = models.DecimalField(max_digits=7, decimal_places=2)
     amount = models.DecimalField(
@@ -182,5 +186,19 @@ class FuelStop(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class Stop(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='stops')
+    position = models.PositiveIntegerField(default=1)
+    name = models.CharField(max_length=100)
+    address = models.CharField(max_length=200)
+    phone = models.CharField(max_length=30, blank=True)
+
+    class Meta:
+        ordering = ['position']
+
+    def __str__(self):
+        return f'{self.trip.code} #{self.position}: {self.name}'
 
         
