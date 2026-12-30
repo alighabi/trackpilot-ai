@@ -1,5 +1,12 @@
 from rest_framework import serializers
-from .models import Trip, Driver, Vehicle, FuelStop
+from .models import Trip, Driver, Vehicle, FuelStop, Stop
+
+
+class StopSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Stop
+        fields = ['id', 'position', 'name', 'address', 'phone']
+        read_only_fields = ['position']
 
 class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)
@@ -7,6 +14,19 @@ class TripSerializer(serializers.ModelSerializer):
     vehicle_plate = serializers.SerializerMethodField()
     trailer_plate = serializers.SerializerMethodField()
     vehicle_kind = serializers.CharField(source='vehicle.kind', read_only=True, default='')
+    stops = StopSerializer(many=True, required=False)
+
+    
+    def create(self, validated_data):
+        stops_data = validated_data.pop('stops', [])
+        trip = super().create(validated_data)
+        for index, stop in enumerate(stops_data, start=1):
+            Stop.objects.create(trip=trip, position=index, **stop)
+        return trip
+
+    def update(self, trip, validated_data):
+        validated_data.pop('stops', None)
+        return super().update(trip, validated_data)
 
     def get_driver_name(self, trip):
         if trip.driver:

@@ -952,6 +952,64 @@ class FuelStopTests(TestCase):
         self.add_fuel()
         response = self.client.get('/api/fuel/', **self.auth('bob'))
         self.assertEqual(len(response.json()), 0)
+
+
+class TripStopTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def post_trip(self, data):
+        return self.client.post(
+            '/api/trips/',
+            data,
+            content_type='application/json',
+            **self.auth('alice'),
+        )
+
+    def test_trip_with_stops(self):
+        response = self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [
+                    {'name': 'MD', 'address': 'Via San Giovanni 16, Verona', 'phone': '045 111222'},
+                    {'name': 'Conad', 'address': 'Via Roma 1, Mantova'},
+                ],
+            }
+        )
+        self.assertEqual(response.status_code, 201)
+        stops = response.json()['stops']
+        self.assertEqual(len(stops), 2)
+        self.assertEqual(stops[0]['position'], 1)
+        self.assertEqual(stops[0]['name'], 'MD')
+        self.assertEqual(stops[1]['position'], 2)
+        self.assertEqual(stops[1]['phone'], '')
+
+    def test_trip_without_stops_still_works(self):
+        response = self.post_trip({'origin': 'Brescia', 'destination': 'Milano'})
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['stops'], [])
+
+    def test_stop_needs_name_and_address(self):
+        response = self.post_trip(
+            {'origin': 'Base', 'destination': 'MD', 'stops': [{'name': 'MD'}]}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_stop_position_is_set_by_server(self):
+        response = self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [{'name': 'MD', 'address': 'Via Roma 1, Verona', 'position': 9}],
+            }
+        )
+        self.assertEqual(response.json()['stops'][0]['position'], 1)
         
         
         
