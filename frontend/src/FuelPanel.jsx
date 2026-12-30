@@ -24,7 +24,13 @@ function FuelPanel({ t }) {
         <FuelPump size={28} />
         {t.fuelListTitle}
       </h2>
-      {stops.length === 0 && <p>{t.noFuel}</p>}
+      {stops.length === 0 && (
+        <div className="fuel-empty">
+          <FuelPump size={36} />
+          <strong>{t.noFuel}</strong>
+          <span>{t.noFuelHint}</span>
+        </div>
+      )}
       <div className="fuel-list">
         {stops.slice(0, 20).map((s) => (
           <div className="fuel-item" key={s.id}>
