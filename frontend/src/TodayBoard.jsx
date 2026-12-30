@@ -15,10 +15,6 @@ function timeOf(iso, locale) {
   })
 }
 
-function plates(trip) {
-  return [trip.vehicle_plate, trip.trailer_plate].filter(Boolean).join(' + ')
-}
-
 function compareRows(a, b) {
   const done = (a.status === 'finished') - (b.status === 'finished')
   if (done !== 0) return done
@@ -45,47 +41,46 @@ function TodayBoard({ trips, t, onDeleted }) {
         aria-label={t.day}
         title={t.day}
       />
-      {rows.length === 0 ? (
-        <p>{t.noTripsDay}</p>
-      ) : (
-        <div className="trip-table-wrap">
-          <table className="trip-table trip-table-board">
-            <thead>
-              <tr>
-                <th>{t.time}</th>
-                <th>{t.colDriver}</th>
-                <th>{t.route}</th>
-                <th>{t.vehicle}</th>
-                <th>{t.status}</th>
-                <th>{t.colStarted}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((trip) => (
-                <tr
-                  key={trip.id}
-                  style={{ opacity: trip.status === 'finished' ? 0.5 : 1 }}
-                >
-                  <td>{timeOf(trip.planned_start, t.locale)}</td>
-                  <td>{trip.driver_name || t.noDriver}</td>
-                  <td>
-                    {trip.origin} → {trip.destination}
-                  </td>
-                  <td>{plates(trip)}</td>
-                  <td>
-                    <StatusBadge status={trip.status} label={t[trip.status]} />
-                  </td>
-                  <td>{timeOf(trip.started_at, t.locale)}</td>
-                  <td>
-                    <DeleteTripButton trip={trip} onDeleted={onDeleted} t={t} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {rows.length === 0 && <p>{t.noTripsDay}</p>}
+      <div className="today-list">
+        {rows.map((trip) => (
+          <div
+            className="today-card"
+            key={trip.id}
+            style={{ opacity: trip.status === 'finished' ? 0.5 : 1 }}
+          >
+            <div className="today-card-top">
+              <span className="today-time">
+                {timeOf(trip.planned_start, t.locale)}
+              </span>
+              <span className="today-card-right">
+                <StatusBadge status={trip.status} label={t[trip.status]} />
+                <DeleteTripButton trip={trip} onDeleted={onDeleted} t={t} />
+              </span>
+            </div>
+            <p className="today-route">
+              {trip.origin} → {trip.destination}
+            </p>
+            <p className="today-who">
+              {trip.driver_name || t.noDriver}
+              {trip.started_at
+                ? ' · ' + t.colStarted + ' ' + timeOf(trip.started_at, t.locale)
+                : ''}
+            </p>
+            {trip.vehicle_plate && (
+              <div className="today-plates">
+                <span className="plate">
+                  <span className="plate-eu">I</span>
+                  <span className="plate-number">{trip.vehicle_plate}</span>
+                </span>
+                {trip.trailer_plate && (
+                  <span className="today-trailer">+ {trip.trailer_plate}</span>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
