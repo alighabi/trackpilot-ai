@@ -302,6 +302,49 @@ class MeApiTests(TestCase):
         response = self.client.get('/api/me/', **self.headers())
         self.assertEqual(response.json()['company_name'], '')
 
+        
+    def test_me_returns_depot(self):
+        CompanyProfile.objects.create(
+            user=self.user, name='Ali Transport', depot_name='Base Brescia'
+        )
+        response = self.client.get('/api/me/', **self.headers())
+        self.assertEqual(response.json()['depot_name'], 'Base Brescia')
+        self.assertEqual(response.json()['depot_address'], '')
+
+    def test_me_patch_saves_depot(self):
+        CompanyProfile.objects.create(user=self.user, name='Ali Transport')
+        response = self.client.patch(
+            '/api/me/',
+            {
+                'depot_name': ' Base Brescia ',
+                'depot_address': 'Via Roma 1, Brescia',
+                'depot_phone': '030 123456',
+            },
+            content_type='application/json',
+            **self.headers(),
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['depot_name'], 'Base Brescia')
+        self.assertEqual(data['depot_address'], 'Via Roma 1, Brescia')
+        self.assertEqual(data['depot_phone'], '030 123456')
+
+    def test_me_patch_requires_login(self):
+        response = self.client.patch(
+            '/api/me/', {'depot_name': 'X'}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_me_patch_cuts_long_phone(self):
+        CompanyProfile.objects.create(user=self.user, name='Ali Transport')
+        response = self.client.patch(
+            '/api/me/',
+            {'depot_phone': '1' * 50},
+            content_type='application/json',
+            **self.headers(),
+        )
+        self.assertEqual(len(response.json()['depot_phone']), 30)
+
 class DriverModelTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(
