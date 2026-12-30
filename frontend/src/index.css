@@ -1198,3 +1198,11 @@ body {
   border-top: 1px solid #c0dd97;
   color: #27500a;
 }
+
+.plates {
+  align-items: center;
+}
+
+.plate-icon {
+  font-size: 30px;
+}

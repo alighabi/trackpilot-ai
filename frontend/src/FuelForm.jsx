@@ -3,6 +3,8 @@ import { Fuel, Euro, Gauge, CreditCard, CircleCheck } from 'lucide-react'
 import { API_URL } from './api'
 import FuelPump from './FuelPump'
 
+const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
+
 function FuelForm({ code, trip, t, country = 'I' }) {
   const [litres, setLitres] = useState('')
   const [amount, setAmount] = useState('')
@@ -42,10 +44,6 @@ function FuelForm({ code, trip, t, country = 'I' }) {
     }
   }
 
-  const plates = trip
-    ? [trip.vehicle_plate, trip.trailer_plate].filter(Boolean)
-    : []
-
   return (
     <div className="card">
       <h3 className="fuel-title">
@@ -55,12 +53,13 @@ function FuelForm({ code, trip, t, country = 'I' }) {
       {trip && (
         <div className="fuel-form">
           <div className="plates">
-            {plates.map((plate) => (
-              <span className="plate" key={plate}>
-                <span className="plate-eu">{country}</span>
-                <span className="plate-number">{plate}</span>
-              </span>
-            ))}
+            <span className="plate-icon">
+              {vehicleIcons[trip.vehicle_kind] || ''}
+            </span>
+            <span className="plate">
+              <span className="plate-eu">{country}</span>
+              <span className="plate-number">{trip.vehicle_plate}</span>
+            </span>
           </div>
           <label className="fuel-field">
             <Fuel size={18} />
