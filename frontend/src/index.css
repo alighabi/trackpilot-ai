@@ -1382,3 +1382,43 @@ body {
   font-weight: bold;
   color: #3c3489;
 }
+
+.depot-hint {
+  color: #5f5e5a;
+  font-size: 14px;
+  margin: 4px 0 12px;
+}
+
+.depot-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.depot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #444441;
+}
+
+.depot-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+}
+
+.depot-saved {
+  margin: 0;
+  color: #27500a;
+  font-weight: bold;
+}
+
+.depot-form button svg {
+  margin-right: 6px;
+  vertical-align: middle;
+}
