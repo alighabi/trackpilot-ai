@@ -122,7 +122,6 @@ function TripList({ trips, t, onDeleted }) {
                           <th>{t.time}</th>
                           <th>{t.route}</th>
                           <th>{t.status}</th>
-                          <th>{t.tripCode}</th>
                           <th>{t.vehicle}</th>
                           <th></th>
                         </tr>
@@ -149,7 +148,6 @@ function TripList({ trips, t, onDeleted }) {
                                 label={t[trip.status]}
                               />
                             </td>
-                            <td>{trip.code}</td>
                             <td>
                               {[trip.vehicle_plate, trip.trailer_plate]
                                 .filter(Boolean)

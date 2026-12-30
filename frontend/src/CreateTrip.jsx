@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_URL, authFetch } from './api'
-import { CirclePlus } from 'lucide-react'
+import { CircleCheck, CirclePlus } from 'lucide-react'
 
 const emptyLeg = { time: '', origin: '', destination: '' }
 
@@ -187,11 +187,14 @@ function CreateTrip({ drivers, onCreated, t }) {
         +
       </button>
       <button onClick={createTrips}>{t.create}</button>
-      {createdCodes.map((code) => (
-        <p key={code}>
-          {t.tripCode}: {code}
-        </p>
-      ))}
+      {createdCodes.length > 0 && (
+        <div className="trip-created">
+          <CircleCheck size={22} />
+          {createdCodes.length > 1
+            ? t.tripsCreated + ': ' + createdCodes.length
+            : t.tripCreated}
+        </div>
+      )}
       {error && <p className="error">{t[error]}</p>}
     </div>
   )
