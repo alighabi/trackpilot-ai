@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { API_URL, authFetch } from './api'
-import { CircleCheck, CirclePlus } from 'lucide-react'
+import { CircleCheck, CirclePlus, Trash2 } from 'lucide-react'
 
-const emptyLeg = { time: '', origin: '', destination: '' }
+const emptyStop = { name: '', address: '', phone: '' }
 
 async function getVehicles() {
   const response = await authFetch(API_URL + '/api/vehicles/')
@@ -10,15 +10,16 @@ async function getVehicles() {
   return response.json()
 }
 
-function CreateTrip({ drivers, onCreated, t }) {
+function CreateTrip({ drivers, depot, onCreated, t }) {
   const [driverId, setDriverId] = useState('')
   const [setup, setSetup] = useState('articulated')
   const [vehicleId, setVehicleId] = useState('')
   const [trailerId, setTrailerId] = useState('')
   const [vehicles, setVehicles] = useState([])
   const [day, setDay] = useState('')
-  const [legs, setLegs] = useState([emptyLeg])
-  const [createdCodes, setCreatedCodes] = useState([])
+  const [startTime, setStartTime] = useState('')
+  const [stops, setStops] = useState([emptyStop])
+  const [created, setCreated] = useState(false)
   const [error, setError] = useState('')
 
   const isArticulated = setup === 'articulated'
@@ -43,50 +44,64 @@ function CreateTrip({ drivers, onCreated, t }) {
     setTrailerId('')
   }
 
-  function updateLeg(index, field, value) {
-    setLegs(
-      legs.map((leg, i) => (i === index ? { ...leg, [field]: value } : leg)),
+  function updateStop(index, field, value) {
+    setStops(
+      stops.map((stop, i) =>
+        i === index ? { ...stop, [field]: value } : stop,
+      ),
     )
   }
 
-  function addLeg() {
-    const last = legs[legs.length - 1]
-    setLegs([...legs, { time: '', origin: last.destination, destination: '' }])
+  function addStop() {
+    setStops([...stops, emptyStop])
   }
 
-  async function createTrips() {
-    const codes = []
-    for (const leg of legs) {
-      const response = await authFetch(API_URL + '/api/trips/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          origin: leg.origin,
-          destination: leg.destination,
-          driver: driverId || null,
-          vehicle: vehicleId || null,
-          trailer: isArticulated ? trailerId || null : null,
-          planned_start:
-            day && leg.time
-              ? new Date(day + 'T' + leg.time).toISOString()
-              : null,
-        }),
-      })
-      if (!response.ok) {
-        setCreatedCodes(codes)
-        setError('createFailed')
-        onCreated()
-        return
-      }
-      const data = await response.json()
-      codes.push(data.code)
+  function removeStop(index) {
+    setStops(stops.filter((stop, i) => i !== index))
+  }
+
+  async function createTrip() {
+    const clean = stops.map((stop) => ({
+      name: stop.name.trim(),
+      address: stop.address.trim(),
+      phone: stop.phone.trim(),
+    }))
+    if (clean.some((stop) => !stop.name || !stop.address)) {
+      setCreated(false)
+      setError('stopsRequired')
+      return
     }
-    setCreatedCodes(codes)
-    setLegs([emptyLeg])
+    const response = await authFetch(API_URL + '/api/trips/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin: depot.name || depot.address || t.depotTitle,
+        destination: clean
+          .map((stop) => stop.name)
+          .join(' → ')
+          .slice(0, 100),
+        driver: driverId || null,
+        vehicle: vehicleId || null,
+        trailer: isArticulated ? trailerId || null : null,
+        planned_start:
+          day && startTime
+            ? new Date(day + 'T' + startTime).toISOString()
+            : null,
+        stops: clean,
+      }),
+    })
+    if (!response.ok) {
+      setCreated(false)
+      setError('createFailed')
+      return
+    }
+    setCreated(true)
+    setStops([emptyStop])
     setDriverId('')
     setVehicleId('')
     setTrailerId('')
     setDay('')
+    setStartTime('')
     setError('')
     onCreated()
   }
@@ -156,43 +171,64 @@ function CreateTrip({ drivers, onCreated, t }) {
         aria-label={t.day}
         title={t.day}
       />
-      {legs.map((leg, index) => (
-        <div className="leg-row" key={index}>
-          <input
-            type="time"
-            value={leg.time}
-            onChange={(e) => updateLeg(index, 'time', e.target.value)}
-            aria-label={t.time}
-            title={t.time}
-          />
-          <input
-            value={leg.origin}
-            onChange={(e) => updateLeg(index, 'origin', e.target.value)}
-            placeholder={t.origin}
-          />
-          <input
-            value={leg.destination}
-            onChange={(e) => updateLeg(index, 'destination', e.target.value)}
-            placeholder={t.destination}
-          />
+      <input
+        type="time"
+        value={startTime}
+        onChange={(e) => setStartTime(e.target.value)}
+        aria-label={t.time}
+        title={t.time}
+      />
+      {stops.map((stop, index) => (
+        <div className="stop-row" key={index}>
+          <span className="stop-number">{index + 1}</span>
+          <div className="stop-fields">
+            <input
+              value={stop.name}
+              maxLength={100}
+              onChange={(e) => updateStop(index, 'name', e.target.value)}
+              placeholder={t.stopName}
+            />
+            <input
+              value={stop.address}
+              maxLength={200}
+              onChange={(e) => updateStop(index, 'address', e.target.value)}
+              placeholder={t.stopAddress}
+            />
+            <input
+              type="tel"
+              value={stop.phone}
+              maxLength={30}
+              onChange={(e) => updateStop(index, 'phone', e.target.value)}
+              placeholder={t.stopPhone}
+            />
+          </div>
+          {stops.length > 1 && (
+            <button
+              type="button"
+              className="remove-stop"
+              onClick={() => removeStop(index)}
+              aria-label={t.removeStop}
+              title={t.removeStop}
+            >
+              <Trash2 size={18} />
+            </button>
+          )}
         </div>
       ))}
       <button
         type="button"
         className="add-leg"
-        onClick={addLeg}
-        aria-label={t.addLeg}
-        title={t.addLeg}
+        onClick={addStop}
+        aria-label={t.addStop}
+        title={t.addStop}
       >
         +
       </button>
-      <button onClick={createTrips}>{t.create}</button>
-      {createdCodes.length > 0 && (
+      <button onClick={createTrip}>{t.create}</button>
+      {created && (
         <div className="trip-created">
           <CircleCheck size={22} />
-          {createdCodes.length > 1
-            ? t.tripsCreated + ': ' + createdCodes.length
-            : t.tripCreated}
+          {t.tripCreated}
         </div>
       )}
       {error && <p className="error">{t[error]}</p>}

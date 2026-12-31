@@ -1422,3 +1422,52 @@ body {
   margin-right: 6px;
   vertical-align: middle;
 }
+
+.stop-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #d3d1c7;
+  border-radius: 10px;
+}
+
+.stop-number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #0c447c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.stop-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stop-fields input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.remove-stop {
+  flex: none;
+  width: auto;
+  margin-top: 4px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: #a32d2d;
+  cursor: pointer;
+}
