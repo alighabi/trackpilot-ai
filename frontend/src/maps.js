@@ -36,3 +36,11 @@ export function tripRouteUrl(trip, depotAddress) {
   const used = points.slice(0, MAX_POINTS)
   return mapsUrl(used[used.length - 1], used.slice(0, -1))
 }
+
+export function needsTruckNote(trip) {
+  return (
+    Boolean(trip.trailer_plate) ||
+    trip.vehicle_kind === 'truck' ||
+    trip.vehicle_kind === 'tractor'
+  )
+}
