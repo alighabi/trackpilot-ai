@@ -5,8 +5,8 @@ from .models import Trip, Driver, Vehicle, FuelStop, Stop
 class StopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Stop
-        fields = ['id', 'position', 'name', 'address', 'phone']
-        read_only_fields = ['position']
+        fields = ['id', 'position', 'name', 'address', 'phone', 'arrived_at']
+        read_only_fields = ['position', 'arrived_at']
 
 class TripSerializer(serializers.ModelSerializer):
     duration=serializers.DurationField(read_only=True)

@@ -106,6 +106,20 @@ def finish_trip(request, code):
     trip.save()
     return Response(TripSerializer(trip).data)
 
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
+def arrive_stop(request, code):
+    trip = get_driver_trip(code)
+    if trip.status != 'started':
+        return Response({'error': 'Trip not started'}, status=400)
+    stop = trip.stops.filter(arrived_at__isnull=True).first()
+    if stop is None:
+        return Response({'error': 'No stops left'}, status=400)
+    stop.arrived_at = timezone.now()
+    stop.save()
+    return Response(TripSerializer(trip).data)
+
 
 @api_view(['POST'])
 @authentication_classes([])

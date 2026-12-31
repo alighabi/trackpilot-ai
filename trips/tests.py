@@ -1023,6 +1023,56 @@ class TripStopTests(TestCase):
             }
         )
         self.assertEqual(response.json()['stops'][0]['position'], 1)
+
+    
+    def make_started_trip(self):
+        self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [
+                    {'name': 'MD', 'address': 'Via Roma 1, Verona'},
+                    {'name': 'Conad', 'address': 'Via Roma 2, Mantova'},
+                ],
+            }
+        )
+        trip = Trip.objects.get()
+        self.client.post(
+            f'/api/driver/{trip.code}/start/',
+            {'lat': 45.5, 'lng': 10.2},
+            content_type='application/json',
+        )
+        return trip
+
+    def test_stop_arrival_goes_in_order(self):
+        trip = self.make_started_trip()
+        url = f'/api/driver/{trip.code}/stop-arrive/'
+        first = self.client.post(url)
+        self.assertEqual(first.status_code, 200)
+        stops = first.json()['stops']
+        self.assertIsNotNone(stops[0]['arrived_at'])
+        self.assertIsNone(stops[1]['arrived_at'])
+        second = self.client.post(url)
+        self.assertIsNotNone(second.json()['stops'][1]['arrived_at'])
+
+    def test_stop_arrival_fails_when_no_stops_left(self):
+        trip = self.make_started_trip()
+        url = f'/api/driver/{trip.code}/stop-arrive/'
+        self.client.post(url)
+        self.client.post(url)
+        self.assertEqual(self.client.post(url).status_code, 400)
+
+    def test_stop_arrival_needs_started_trip(self):
+        self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [{'name': 'MD', 'address': 'Via Roma 1, Verona'}],
+            }
+        )
+        trip = Trip.objects.get()
+        response = self.client.post(f'/api/driver/{trip.code}/stop-arrive/')
+        self.assertEqual(response.status_code, 400)
         
         
         
