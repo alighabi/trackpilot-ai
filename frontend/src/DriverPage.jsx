@@ -388,9 +388,12 @@ function DriverPage({ t }) {
                         label={t[trip.status]}
                       />
                     </div>
-                    <p className="trip-card-route">
-                      {trip.origin} → {trip.destination}
-                    </p>
+                    {!(trip.stops && trip.stops.length > 0) && (
+                      <p className="trip-card-route">
+                        {trip.origin} → {trip.destination}
+                      </p>
+                    )}
+
                     {(trip.vehicle_plate || trip.trailer_plate) && (
                       <p className="trip-card-plates">
                         {vehicleIcon(trip)}{' '}
