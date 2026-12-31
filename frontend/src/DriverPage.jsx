@@ -6,7 +6,7 @@ import TopLeft from './TopLeft'
 import VoicePlayer from './VoicePlayer'
 import VoiceRecorder from './VoiceRecorder'
 import FuelForm from './FuelForm'
-import { isLongRoute, placeUrl, tripRouteUrl } from './maps'
+import { isLongRoute, needsTruckNote, placeUrl, tripRouteUrl } from './maps'
 
 const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
 
@@ -492,6 +492,9 @@ function DriverPage({ t }) {
                         </button>
                       )}
                     </div>
+                    {trip.status === 'started' && needsTruckNote(trip) && (
+                      <p className="truck-note">{t.truckNote}</p>
+                    )}
                   </div>
                 ))}
               </div>

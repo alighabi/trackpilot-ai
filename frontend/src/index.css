@@ -1534,3 +1534,9 @@ body {
   border-color: #fac775;
   background: #faeeda;
 }
+
+.truck-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #854f0b;
+}
