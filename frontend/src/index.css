@@ -1540,3 +1540,11 @@ body {
   font-size: 0.8rem;
   color: #854f0b;
 }
+
+.stop-item.stop-done {
+  opacity: 0.55;
+}
+
+.stop-item.stop-done .stop-number {
+  background: #1d9e75;
+}

@@ -21,8 +21,12 @@ export function placeUrl(address) {
 }
 
 function routePoints(trip, depotAddress) {
-  const points = (trip.stops || []).map((stop) => stop.address)
-  if (points.length > 0 && depotAddress) points.push(depotAddress)
+  const stops = trip.stops || []
+  if (stops.length === 0) return []
+  const points = stops
+    .filter((stop) => !stop.arrived_at)
+    .map((stop) => stop.address)
+  if (depotAddress) points.push(depotAddress)
   return points
 }
 
@@ -43,4 +47,8 @@ export function needsTruckNote(trip) {
     trip.vehicle_kind === 'truck' ||
     trip.vehicle_kind === 'tractor'
   )
+}
+
+export function nextStop(trip) {
+  return (trip.stops || []).find((stop) => !stop.arrived_at)
 }

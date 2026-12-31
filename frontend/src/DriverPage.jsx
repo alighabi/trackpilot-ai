@@ -6,7 +6,13 @@ import TopLeft from './TopLeft'
 import VoicePlayer from './VoicePlayer'
 import VoiceRecorder from './VoiceRecorder'
 import FuelForm from './FuelForm'
-import { isLongRoute, needsTruckNote, placeUrl, tripRouteUrl } from './maps'
+import {
+  isLongRoute,
+  needsTruckNote,
+  nextStop,
+  placeUrl,
+  tripRouteUrl,
+} from './maps'
 
 const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
 
@@ -397,7 +403,13 @@ function DriverPage({ t }) {
                       {trip.stops && trip.stops.length > 0 && (
                         <ol className="stop-list">
                           {trip.stops.map((stop, index) => (
-                            <li className="stop-item" key={stop.id}>
+                            <li
+                              className={
+                                'stop-item' +
+                                (stop.arrived_at ? ' stop-done' : '')
+                              }
+                              key={stop.id}
+                            >
                               <span className="stop-number">{index + 1}</span>
                               <div className="stop-info">
                                 <strong>{stop.name}</strong>
@@ -479,11 +491,21 @@ function DriverPage({ t }) {
                           >
                             {t.openRoute}
                           </a>
-                          <button
-                            onClick={() => sendAction(trip.code, 'arrive')}
-                          >
-                            {t.arrive}
-                          </button>
+                          {nextStop(trip) ? (
+                            <button
+                              onClick={() =>
+                                sendAction(trip.code, 'stop-arrive')
+                              }
+                            >
+                              {t.arrivedAt} {nextStop(trip).name}
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => sendAction(trip.code, 'arrive')}
+                            >
+                              {t.arrive}
+                            </button>
+                          )}
                         </>
                       )}
                       {trip.status === 'arrived' && (
