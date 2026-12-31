@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import StatusBadge from './StatusBadge'
-import { Eye, EyeOff, Bell, Mic } from 'lucide-react'
+import { Eye, EyeOff, Bell, Mic, Phone, Warehouse } from 'lucide-react'
 import { API_URL } from './api'
 import TopLeft from './TopLeft'
 import VoicePlayer from './VoicePlayer'
 import VoiceRecorder from './VoiceRecorder'
 import FuelForm from './FuelForm'
+import { isLongRoute, placeUrl, tripRouteUrl } from './maps'
 
 const vehicleIcons = { tractor: '🚛', truck: '🚚', van: '🚐' }
 
@@ -393,6 +394,76 @@ function DriverPage({ t }) {
                       </p>
                     )}
                     <div className="trip-actions">
+                      {trip.stops && trip.stops.length > 0 && (
+                        <ol className="stop-list">
+                          {trip.stops.map((stop, index) => (
+                            <li className="stop-item" key={stop.id}>
+                              <span className="stop-number">{index + 1}</span>
+                              <div className="stop-info">
+                                <strong>{stop.name}</strong>
+                                <span>{stop.address}</span>
+                              </div>
+                              <div className="stop-buttons">
+                                {trip.status === 'started' &&
+                                  isLongRoute(trip, profile.depot_address) && (
+                                    <a
+                                      className="route-button"
+                                      href={placeUrl(stop.address)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {t.openRoute}
+                                    </a>
+                                  )}
+                                {stop.phone && (
+                                  <a
+                                    className="call-button"
+                                    href={'tel:' + stop.phone}
+                                  >
+                                    <Phone size={16} />
+                                    {t.call}
+                                  </a>
+                                )}
+                              </div>
+                            </li>
+                          ))}
+                          {profile.depot_address && (
+                            <li className="stop-item stop-return">
+                              <Warehouse size={28} color="#ba7517" />
+                              <div className="stop-info">
+                                <strong>{t.returnToDepot}</strong>
+                                <span>
+                                  {[profile.depot_name, profile.depot_address]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </span>
+                              </div>
+                              <div className="stop-buttons">
+                                {trip.status === 'started' &&
+                                  isLongRoute(trip, profile.depot_address) && (
+                                    <a
+                                      className="route-button"
+                                      href={placeUrl(profile.depot_address)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {t.openRoute}
+                                    </a>
+                                  )}
+                                {profile.depot_phone && (
+                                  <a
+                                    className="call-button"
+                                    href={'tel:' + profile.depot_phone}
+                                  >
+                                    <Phone size={16} />
+                                    {t.call}
+                                  </a>
+                                )}
+                              </div>
+                            </li>
+                          )}
+                        </ol>
+                      )}
                       {trip.status === 'assigned' && (
                         <button onClick={() => startTrip(trip)}>
                           {t.start}
@@ -402,11 +473,7 @@ function DriverPage({ t }) {
                         <>
                           <a
                             className="route-button"
-                            href={
-                              'https://www.google.com/maps/dir/?api=1&destination=' +
-                              encodeURIComponent(trip.destination) +
-                              '&travelmode=driving'
-                            }
+                            href={tripRouteUrl(trip, profile.depot_address)}
                             target="_blank"
                             rel="noreferrer"
                           >
