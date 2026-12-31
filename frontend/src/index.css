@@ -1471,3 +1471,66 @@ body {
   color: #a32d2d;
   cursor: pointer;
 }
+
+.stop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #d3d1c7;
+  border-radius: 10px;
+}
+
+.stop-item .stop-number {
+  margin-top: 0;
+}
+
+.stop-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: #444441;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.stop-info strong {
+  color: #0c447c;
+  font-size: 16px;
+}
+
+.stop-buttons {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.call-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #185fa5;
+  border-radius: 8px;
+  color: #185fa5;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.stop-return {
+  border-color: #fac775;
+  background: #faeeda;
+}
