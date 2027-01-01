@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { API_URL, authFetch } from './api'
 import FuelPump from './FuelPump'
+import FuelSummary from './FuelSummary'
 
 function FuelPanel({ t }) {
   const [stops, setStops] = useState([])
@@ -24,6 +25,7 @@ function FuelPanel({ t }) {
         <FuelPump size={28} />
         {t.fuelListTitle}
       </h2>
+      <FuelSummary t={t} />
       {stops.length === 0 && (
         <div className="fuel-empty">
           <FuelPump size={36} />

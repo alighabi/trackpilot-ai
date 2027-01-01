@@ -5,6 +5,7 @@ from .views import (
     VehicleViewSet,
     FuelStopViewSet,
     driver_fuel,
+    fuel_summary,
     TripViewSet,
     DriverViewSet,
     DriverTripView,
@@ -31,6 +32,7 @@ router.register('fuel', FuelStopViewSet, basename='fuel')
 urlpatterns = router.urls + [
     path('driver-profile/', driver_profile),
     path('driver-fuel/', driver_fuel),
+    path('fuel-summary/', fuel_summary),
     path('driver-messages/read/', driver_messages_read),
     path('driver-messages/send/', driver_message_send),
     path('driver-messages/<int:message_id>/audio/', driver_message_audio),
