@@ -1,4 +1,6 @@
 import extra from './translationsExtra.js'
+import more from './translationsNew.js'
+import fill from './translationsFill.js'
 export const translations = {
   it: {
     driver: 'Autista',
@@ -931,4 +933,12 @@ export const translations = {
 
 for (const lang of Object.keys(extra)) {
   Object.assign(translations[lang], extra[lang])
+}
+
+for (const lang of Object.keys(more)) {
+  Object.assign(translations[lang], more[lang])
+}
+
+for (const lang of Object.keys(fill)) {
+  Object.assign(translations[lang], fill[lang])
 }
