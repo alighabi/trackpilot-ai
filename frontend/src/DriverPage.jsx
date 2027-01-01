@@ -435,8 +435,8 @@ function DriverPage({ t }) {
                                     className="call-button"
                                     href={'tel:' + stop.phone}
                                   >
+                                    <span className="call-label">{t.call}</span>
                                     <Phone size={16} />
-                                    {t.call}
                                   </a>
                                 )}
                               </div>
@@ -470,8 +470,8 @@ function DriverPage({ t }) {
                                     className="call-button"
                                     href={'tel:' + profile.depot_phone}
                                   >
+                                    <span className="call-label">{t.call}</span>
                                     <Phone size={16} />
-                                    {t.call}
                                   </a>
                                 )}
                               </div>
