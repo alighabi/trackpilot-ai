@@ -1412,12 +1412,6 @@ body {
   font-size: 16px;
 }
 
-.depot-saved {
-  margin: 0;
-  color: #27500a;
-  font-weight: bold;
-}
-
 .depot-form button svg {
   margin-right: 6px;
   vertical-align: middle;
