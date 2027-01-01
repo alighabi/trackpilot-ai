@@ -1,7 +1,6 @@
 from django.http import Http404, HttpResponse
 from datetime import timedelta
-
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, viewsets
@@ -400,6 +399,53 @@ def stop_book(request):
         if len(result) >= 100:
             break
     return Response(result)
+
+
+@api_view(['GET'])
+def fuel_summary(request):
+    today = timezone.localdate()
+    try:
+        year, number = (int(part) for part in request.query_params.get('month', '').split('-'))
+        start = today.replace(year=year, month=number, day=1)
+    except ValueError:
+        start = today.replace(day=1)
+    if start.month == 12:
+        end = start.replace(year=start.year + 1, month=1)
+    else:
+        end = start.replace(month=start.month + 1)
+    stops = FuelStop.objects.filter(
+        vehicle__owner=request.user,
+        created_at__date__gte=start,
+        created_at__date__lt=end,
+    )
+    total = stops.aggregate(
+        total_litres=Sum('litres'), total_amount=Sum('amount'), fills=Count('id')
+    )
+    rows = (
+        stops.values('vehicle__plate')
+        .annotate(
+            total_litres=Sum('litres'), total_amount=Sum('amount'), fills=Count('id')
+        )
+        .order_by('vehicle__plate')
+    )
+    return Response(
+        {
+            'month': start.strftime('%Y-%m'),
+            'litres': float(total['total_litres'] or 0),
+            'amount': float(total['total_amount'] or 0),
+            'fills': total['fills'],
+            'vehicles': [
+                {
+                    'plate': row['vehicle__plate'],
+                    'litres': float(row['total_litres']),
+                    'amount': float(row['total_amount'] or 0),
+                    'fills': row['fills'],
+                }
+                for row in rows
+            ],
+        }
+    )
+    
     
     
 

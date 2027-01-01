@@ -1114,6 +1114,74 @@ class TripStopTests(TestCase):
             }
         )
         self.assertEqual(self.get_book('bob').json(), [])
+
+
+
+
+class FuelSummaryTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.alice = User.objects.create_user(username='alice', password='test-pass-123')
+        self.bob = User.objects.create_user(username='bob', password='test-pass-123')
+        self.truck = Vehicle.objects.create(owner=self.alice, plate='AA111AA', kind='truck')
+        self.van = Vehicle.objects.create(owner=self.alice, plate='AA222AA', kind='van')
+        self.bob_truck = Vehicle.objects.create(owner=self.bob, plate='BB222BB', kind='truck')
+
+    def auth(self, username):
+        response = self.client.post('/api/login/', {'username': username, 'password': 'test-pass-123'})
+        return {'HTTP_AUTHORIZATION': 'Bearer ' + response.json()['access']}
+
+    def add_stop(self, vehicle, litres, amount, when):
+        from datetime import datetime
+        from django.utils import timezone
+
+        stop = FuelStop.objects.create(vehicle=vehicle, litres=litres, amount=amount)
+        moment = timezone.make_aware(datetime(*when, 12, 0))
+        FuelStop.objects.filter(pk=stop.pk).update(created_at=moment)
+        return stop
+
+    def get_summary(self, month='', username='alice'):
+        return self.client.get('/api/fuel-summary/?month=' + month, **self.auth(username))
+
+    def test_summary_requires_login(self):
+        response = self.client.get('/api/fuel-summary/')
+        self.assertIn(response.status_code, [401, 403])
+
+    def test_summary_adds_up_litres_amount_and_fills(self):
+        self.add_stop(self.truck, '50.00', '80.00', (2027, 1, 10))
+        self.add_stop(self.truck, '30.00', '50.50', (2027, 1, 20))
+        self.add_stop(self.van, '20.00', None, (2027, 1, 5))
+        data = self.get_summary('2027-01').json()
+        self.assertEqual(data['month'], '2027-01')
+        self.assertEqual(data['litres'], 100.0)
+        self.assertEqual(data['amount'], 130.5)
+        self.assertEqual(data['fills'], 3)
+        self.assertEqual(data['vehicles'][0]['plate'], 'AA111AA')
+        self.assertEqual(data['vehicles'][0]['litres'], 80.0)
+        self.assertEqual(data['vehicles'][0]['fills'], 2)
+        self.assertEqual(data['vehicles'][1]['plate'], 'AA222AA')
+        self.assertEqual(data['vehicles'][1]['amount'], 0.0)
+
+    def test_summary_keeps_months_apart(self):
+        self.add_stop(self.truck, '40.00', '60.00', (2026, 12, 31))
+        self.add_stop(self.truck, '25.00', '40.00', (2027, 1, 1))
+        december = self.get_summary('2026-12').json()
+        january = self.get_summary('2027-01').json()
+        self.assertEqual(december['litres'], 40.0)
+        self.assertEqual(january['litres'], 25.0)
+
+    def test_summary_is_private_to_each_company(self):
+        self.add_stop(self.truck, '50.00', '80.00', (2027, 1, 10))
+        data = self.get_summary('2027-01', 'bob').json()
+        self.assertEqual(data['fills'], 0)
+        self.assertEqual(data['vehicles'], [])
+
+    def test_summary_with_bad_month_uses_current_month(self):
+        from django.utils import timezone
+
+        response = self.get_summary('abc')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['month'], timezone.localdate().strftime('%Y-%m'))
         
         
         
