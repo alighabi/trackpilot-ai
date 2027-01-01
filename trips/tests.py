@@ -1073,6 +1073,48 @@ class TripStopTests(TestCase):
         trip = Trip.objects.get()
         response = self.client.post(f'/api/driver/{trip.code}/stop-arrive/')
         self.assertEqual(response.status_code, 400)
+
+    
+    def get_book(self, username='alice'):
+        return self.client.get('/api/stop-book/', **self.auth(username))
+
+    def test_stop_book_requires_login(self):
+        response = self.client.get('/api/stop-book/')
+        self.assertIn(response.status_code, [401, 403])
+
+    def test_stop_book_has_no_duplicates_and_newest_wins(self):
+        self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [
+                    {'name': 'MD', 'address': 'Via Roma 1, Verona'},
+                    {'name': 'Conad', 'address': 'Via Roma 2, Mantova'},
+                ],
+            }
+        )
+        self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'md',
+                'stops': [{'name': 'md', 'address': 'Via Nuova 5, Verona'}],
+            }
+        )
+        book = self.get_book().json()
+        self.assertEqual([stop['name'] for stop in book], ['md', 'Conad'])
+        self.assertEqual(book[0]['address'], 'Via Nuova 5, Verona')
+
+    def test_stop_book_is_private_to_each_company(self):
+        User.objects.create_user(username='bob', password='test-pass-123')
+        self.post_trip(
+            {
+                'origin': 'Base',
+                'destination': 'MD',
+                'stops': [{'name': 'MD', 'address': 'Via Roma 1, Verona'}],
+            }
+        )
+        self.assertEqual(self.get_book('bob').json(), [])
+        
         
         
         

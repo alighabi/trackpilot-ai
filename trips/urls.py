@@ -11,6 +11,7 @@ from .views import (
     start_trip,
     arrive_trip,
     arrive_stop,
+    stop_book,
     finish_trip,
     logout_view,
     LoginView,
@@ -45,6 +46,7 @@ urlpatterns = router.urls + [
     path('refresh/', TokenRefreshView.as_view()),
     path('logout/', logout_view),
     path('me/', me_view),
+    path('stop-book/', stop_book),
 
 ]
 
