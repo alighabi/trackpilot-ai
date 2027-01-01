@@ -50,7 +50,7 @@ function FuelSummary({ t }) {
         >
           <ChevronLeft size={20} />
         </button>
-        <strong>{label}</strong>
+        <strong>{label.charAt(0).toUpperCase() + label.slice(1)}</strong>
         <button
           className="fuel-month-button"
           aria-label={t.nextMonth}
