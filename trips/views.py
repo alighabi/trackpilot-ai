@@ -18,7 +18,7 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Trip, Driver, DriverMessage, Vehicle, FuelStop, CompanyProfile
+from .models import Trip, Driver, DriverMessage, Vehicle, FuelStop, CompanyProfile, Stop
 from .serializers import TripSerializer, DriverSerializer, VehicleSerializer, FuelStopSerializer
 
 
@@ -382,6 +382,25 @@ def driver_fuel(request):
         return Response({'error': 'Invalid vehicle'}, status=400)
     serializer.save(driver=driver)
     return Response(serializer.data, status=201)
+
+
+@api_view(['GET'])
+def stop_book(request):
+    stops = Stop.objects.filter(trip__owner=request.user).order_by('-id')
+    seen = set()
+    result = []
+    for stop in stops:
+        key = stop.name.strip().lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(
+            {'name': stop.name, 'address': stop.address, 'phone': stop.phone}
+        )
+        if len(result) >= 100:
+            break
+    return Response(result)
+    
     
 
 
