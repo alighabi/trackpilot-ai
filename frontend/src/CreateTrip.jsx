@@ -10,6 +10,12 @@ async function getVehicles() {
   return response.json()
 }
 
+async function getStopBook() {
+  const response = await authFetch(API_URL + '/api/stop-book/')
+  if (!response.ok) return []
+  return response.json()
+}
+
 function CreateTrip({ drivers, depot, onCreated, t }) {
   const [driverId, setDriverId] = useState('')
   const [setup, setSetup] = useState('articulated')
@@ -19,6 +25,7 @@ function CreateTrip({ drivers, depot, onCreated, t }) {
   const [day, setDay] = useState('')
   const [startTime, setStartTime] = useState('')
   const [stops, setStops] = useState([emptyStop])
+  const [book, setBook] = useState([])
   const [created, setCreated] = useState(false)
   const [error, setError] = useState('')
 
@@ -32,12 +39,12 @@ function CreateTrip({ drivers, depot, onCreated, t }) {
 
   useEffect(() => {
     getVehicles().then(setVehicles)
+    getStopBook().then(setBook)
   }, [])
 
   function refreshVehicles() {
     getVehicles().then(setVehicles)
   }
-
   function changeSetup(value) {
     setSetup(value)
     setVehicleId('')
@@ -48,6 +55,22 @@ function CreateTrip({ drivers, depot, onCreated, t }) {
     setStops(
       stops.map((stop, i) =>
         i === index ? { ...stop, [field]: value } : stop,
+      ),
+    )
+  }
+
+  function fillFromBook(index) {
+    const stop = stops[index]
+    if (stop.address || stop.phone) return
+    const saved = book.find(
+      (entry) => entry.name.toLowerCase() === stop.name.trim().toLowerCase(),
+    )
+    if (!saved) return
+    setStops(
+      stops.map((item, i) =>
+        i === index
+          ? { ...item, address: saved.address, phone: saved.phone }
+          : item,
       ),
     )
   }
@@ -178,6 +201,12 @@ function CreateTrip({ drivers, depot, onCreated, t }) {
         aria-label={t.time}
         title={t.time}
       />
+
+      <datalist id="stop-names">
+        {book.map((entry) => (
+          <option key={entry.name} value={entry.name} />
+        ))}
+      </datalist>
       {stops.map((stop, index) => (
         <div className="stop-row" key={index}>
           <span className="stop-number">{index + 1}</span>
@@ -187,6 +216,8 @@ function CreateTrip({ drivers, depot, onCreated, t }) {
               maxLength={100}
               onChange={(e) => updateStop(index, 'name', e.target.value)}
               placeholder={t.stopName}
+              list="stop-names"
+              onBlur={() => fillFromBook(index)}
             />
             <input
               value={stop.address}
