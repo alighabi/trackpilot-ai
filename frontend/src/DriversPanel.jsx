@@ -38,35 +38,37 @@ function DriversPanel({ drivers, trips, onCreated, t }) {
 
   return (
     <div className="card">
-      <h2 className="section-title">
-        <Users size={24} color="#534ab7" />
-        {t.drivers}
-      </h2>
-      <input
-        value={firstName}
-        onChange={(e) => setFirstName(e.target.value)}
-        placeholder={t.firstName}
-      />
-      <input
-        value={lastName}
-        onChange={(e) => setLastName(e.target.value)}
-        placeholder={t.lastName}
-      />
-      <button onClick={createDriver}>{t.addDriver}</button>
-      {error && <p className="error">{t[error]}</p>}
-      <ul className="driver-list">
-        {drivers.map((d) => (
-          <li key={d.id}>
-            <span>
-              {d.first_name} {d.last_name}
-            </span>
-            <span className="driver-status">
-              {t[driverStatus(d.id, trips)]}
-            </span>
-            <strong>{formatCode(d.code)}</strong>
-          </li>
-        ))}
-      </ul>
+      <details>
+        <summary className="all-trips-title section-title">
+          <Users size={24} color="#534ab7" />
+          {t.drivers} ({drivers.length})
+        </summary>
+        <input
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          placeholder={t.firstName}
+        />
+        <input
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          placeholder={t.lastName}
+        />
+        <button onClick={createDriver}>{t.addDriver}</button>
+        {error && <p className="error">{t[error]}</p>}
+        <ul className="driver-list">
+          {drivers.map((d) => (
+            <li key={d.id}>
+              <span>
+                {d.first_name} {d.last_name}
+              </span>
+              <span className="driver-status">
+                {t[driverStatus(d.id, trips)]}
+              </span>
+              <strong>{formatCode(d.code)}</strong>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   )
 }
